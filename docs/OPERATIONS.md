@@ -49,6 +49,14 @@ Enabling email access creates a cohort-specific version marker; earlier sessions
 
 If the instructor code is lost, use the private local copy first. If it must be replaced, an authorized database administrator must generate a new random code and update the hash on the **existing instructor credential row**. Preserve its ID because cohorts belong to that row. Revoke/delete sessions for that exact credential. Do not create an unrelated instructor row or run a bulk update. Share the new code privately. Never save plaintext credentials in SQL migration files, GitHub issues, Actions variables, or public logs.
 
+## Navigation and signing out
+
+The bar at the top shows position through the whole guide, including feedback pages: current page, total pages, and pages left after the current one. It reaches full completion only after the server acknowledges submission. Going back moves the position indicator back; it does not erase completed checkpoints. The saved lesson version determines the total.
+
+**Back** works between pages and across stage boundaries. On the first or completed screen it returns to the start. Completed student records remain closed to answer review. The top controls remain visible while scrolling, including on phones.
+
+**Sign out** is available in the exercise, admin preview, dashboard, and signed-in home pages. Student sign-out first saves unfinished work. If it cannot sync, the student can stay and retry or explicitly sign out with a recovery draft on that browser. Drafts on one browser do not transfer to another device until saved. Sign-out requests server session revocation and clears the local session; if the service is unreachable, local sign-out still works and the server session expires under its existing policy.
+
 ## Saving and interrupted connections
 
 Each edit autosaves after a brief pause. Unsynced responses are kept in local storage under that attempt ID, retried periodically and when connectivity returns. Keep the tab open until the status says **All changes saved**. Reload recovers unsynced responses on the same browser. Another device sees only server-saved work. Page position is saved locally; another device resumes at the saved stage and may need to move through its short pages.

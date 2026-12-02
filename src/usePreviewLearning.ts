@@ -16,7 +16,7 @@ export function usePreviewLearning():ReturnType<typeof useLearning>{
    if(submit)setAttempt(a=>({...a,completed_at:new Date().toISOString()}));
    return true;
   },
-  navigate:async(next)=>{setStage(next);setAttempt(a=>({...a,completed_at:null}));},
+  navigate:async(next)=>{setStage(next);setAttempt(a=>({...a,completed_at:null}));return true;},
   resolve:async()=>{},event:()=>{},reload:async()=>{},
  };
 }

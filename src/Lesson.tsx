@@ -8,6 +8,8 @@ import {Button,CaseDialog,Field,Note,Options} from './components';
 import {download} from './api';
 import {useLearning} from './useLearning';
 import {usePreviewLearning} from './usePreviewLearning';
+import SignOutButton from './SignOutButton';
+import {guideProgress,previousPage,type GuidePosition} from './navigation';
 export default function Lesson(){return <LessonView l={useLearning()}/>;}
 export function PreviewLesson(){return <LessonView l={usePreviewLearning()} preview/>;}
 export function LessonView({l,preview=false}:{l:ReturnType<typeof useLearning>;preview?:boolean}){
@@ -17,11 +19,27 @@ const [reference,setReference]=useState(false),[feedback,setFeedback]=useState(f
  const {INITIAL_POSITION_STAGE,required,stages,validateStage}=lesson;
  const short=lesson.LESSON_VERSION==='warby-2024-v4';
  const [cursor,setCursor]=useState({stage:0,page:0});
- const pages=(short?learningPages:legacyLearningPages)({s,a,field,options,set:k=>v=>l.update(k,v),initialLocked:!preview&&!!l.attempt?.checkpoints.includes(INITIAL_POSITION_STAGE),invalid});
+ const allPages=stages.map((_,stage)=>(short?learningPages:legacyLearningPages)({s:stage,a,field,options,set:k=>v=>l.update(k,v),initialLocked:!preview&&!!l.attempt?.checkpoints.includes(INITIAL_POSITION_STAGE),invalid}));
+ const pages=allPages[s];
+ const requestedCursor=useRef<GuidePosition|null>(null);
  const page=cursor.stage===s?Math.min(cursor.page,pages.length-1):0; const current=pages[page];
- function goPage(p:number){setCursor({stage:s,page:p});setFeedback(false);setInvalid([]);if(!preview)try{localStorage.setItem(`cg.page.${l.attempt?.id}.${s}`,String(p));}catch{}window.scrollTo(0,0);}
- useEffect(()=>{if(preview){setCursor({stage:s,page:0});return;}try{const saved=Number(localStorage.getItem(`cg.page.${l.attempt?.id}.${s}`)||0);setCursor({stage:s,page:Math.max(0,Math.min(saved,pages.length-1))});}catch{}},[l.attempt?.id,s,preview]);function set(k:string){return(v:string)=>l.update(k,v);}
- useEffect(()=>{setFeedback(false);setInvalid([]);},[s,page]);
+ const progress=guideProgress(allPages,{stage:s,page,feedback},!!l.attempt?.completed_at);
+ function goPage(p:number,showFeedback=false){setCursor({stage:s,page:p});setFeedback(showFeedback);setInvalid([]);if(!preview)try{localStorage.setItem(`cg.page.${l.attempt?.id}.${s}`,String(p));}catch{}window.scrollTo(0,0);}
+ useEffect(()=>{
+  const requested=requestedCursor.current;
+  if(requested?.stage===s){requestedCursor.current=null;goPage(requested.page,requested.feedback);return;}
+  let saved=0;if(!preview)try{saved=Number(localStorage.getItem(`cg.page.${l.attempt?.id}.${s}`)||0);}catch{}
+  setCursor({stage:s,page:Math.max(0,Math.min(saved,pages.length-1))});setFeedback(false);setInvalid([]);
+ },[l.attempt?.id,s,preview]);
+ function set(k:string){return(v:string)=>l.update(k,v);}
+ async function back(){
+  if(l.attempt?.completed_at){location.hash='';return;}
+  const previous=previousPage(allPages,{stage:s,page,feedback});
+  if(!previous){if(preview||await l.save())location.hash='';return;}
+  if(previous.stage===s){goPage(previous.page,previous.feedback);return;}
+  requestedCursor.current=previous;
+  if(!await l.navigate(previous.stage))requestedCursor.current=null;
+ }
  useEffect(()=>{heading.current?.focus();},[s,page,feedback,l.attempt?.completed_at]);
  function field(id:string,label:string,hint?:string,rows=4){return <Field id={id} label={label} value={a[id]} onChange={set(id)} hint={hint} min={required[s]?.[id]||0} invalid={invalid.includes(id)} rows={rows}/>;}
  function options(id:string,label:string,opts:readonly(readonly string[])[]){return <Options id={id} label={label} options={opts} value={a[id]} onChange={set(id)} invalid={invalid.includes(id)}/>;}
@@ -30,11 +48,11 @@ const [reference,setReference]=useState(false),[feedback,setFeedback]=useState(f
  function openCase(){l.event('reference');setReference(true);}
  if(!l.attempt)return <main className="narrow loading"><h1>Opening your exercise</h1><p role="status">{l.status}</p>
 
- {l.error&&<div role="alert" className="error">{l.error}</div>}<div className="actions"><Button onClick={()=>l.reload()}>Retry</Button><a href="#">Return to the start</a></div></main>;
+ {l.error&&<div role="alert" className="error">{l.error}</div>}<div className="actions"><Button onClick={()=>l.reload()}>Retry</Button><a href="#">Back to start</a><SignOutButton/></div></main>;
  return <div className="workspace">
  <aside className="sidebar"><a className="brand" href="#"><span className="brand-icon" aria-hidden="true">c.</span>Case preparation</a><div className="sidebar-label">For students · Before each case class</div><nav aria-label="Exercise stages">{stages.map(([title,,minutes],i)=>{const unlocked=preview||i<=Math.max(-1,...l.attempt!.checkpoints)+1;return <button key={title} disabled={!unlocked||l.busy||(!preview&&!!l.attempt?.completed_at)} className={`stage-link ${s===i?'current':''}`} aria-current={s===i?'step':undefined} onClick={()=>l.navigate(i)}><span className={l.attempt!.checkpoints.includes(i)?'stage-number done':'stage-number'}>{l.attempt!.checkpoints.includes(i)?'✓':String(i+1).padStart(2,'0')}</span><span>{title}<small>{minutes} {minutes===1?'minute':'minutes'}</small></span></button>;})}</nav><div className="sidebar-bottom"><p>{l.name}</p><small>{l.cohort?.name}</small>{l.cohort?.deadline&&<small>Due {new Date(l.cohort.deadline).toLocaleString()}</small>}<button className="text-button" onClick={openCase}>Open case & exhibits ↗</button><a href="#privacy">What this exercise records</a></div></aside>
- <div className="lesson-column"><header className="lesson-toolbar"><span className="mobile-brand">Case preparation</span><span className="save-status" role="status"><i className={l.status==='All changes saved'?'saved':''}/>{l.status}</span><button className="text-button" onClick={openCase}>Case & exhibits</button></header>{preview&&<div className="preview-banner"><span>Admin preview · Questions are optional · No student records are saved</span><a href="#instructor">Instructor workspace</a></div>}
- <main className="lesson-main" id="main"><div className="mobile-progress" aria-label={`Stage ${s+1} of 8`}>{stages.map((_,i)=><span className={i<=s?'filled':''} key={i}/>)}</div>
+ <div className="lesson-column"><div className="lesson-topbar"><header className="lesson-toolbar"><button className="text-button back-control" disabled={l.busy} onClick={()=>void back()}>{s===0&&page===0&&!feedback||l.attempt.completed_at?'Back to start':'Back'}</button><span className="save-status" role="status"><i className={l.status==='All changes saved'?'saved':''}/>{l.status}</span><div className="lesson-actions"><button className="text-button" onClick={openCase}>Case &amp; exhibits</button><SignOutButton disabled={l.busy} beforeSignOut={!preview&&!l.attempt.completed_at?()=>l.save():undefined}/></div></header><div className="overall-progress"><div><span>Guide progress</span><span>{l.attempt.completed_at?'Complete':`Page ${progress.page} of ${progress.total} · ${progress.remaining} ${progress.remaining===1?'page':'pages'} left`}</span></div><progress aria-label="Overall guide progress" max={progress.total} value={progress.value} aria-valuetext={l.attempt.completed_at?'Guide complete':`Page ${progress.page} of ${progress.total}, ${progress.remaining} pages left after this page`}/></div></div>{preview&&<div className="preview-banner"><span>Admin preview · Questions are optional · No student records are saved</span><a href="#instructor">Instructor workspace</a></div>}
+ <main className="lesson-main" id="main">
  {!preview&&<label className="mobile-stage-nav">Go to stage<select value={s} disabled={l.busy||(!preview&&!!l.attempt.completed_at)} onChange={e=>l.navigate(Number(e.target.value))}>{stages.map(([title],i)=><option key={title} value={i} disabled={!preview&&i>Math.max(-1,...l.attempt!.checkpoints)+1}>{i+1}. {title}</option>)}</select></label>}
  {preview&&<div className="preview-controls" aria-label="Admin preview navigation">
  <label>Stage<select value={s} onChange={e=>l.navigate(Number(e.target.value))}>{stages.map(([title],i)=><option value={i} key={title}>{i+1}. {title}</option>)}</select></label>
@@ -58,10 +76,9 @@ const [reference,setReference]=useState(false),[feedback,setFeedback]=useState(f
  <a href="#">Return to the start</a></section>:<>
 
  <div className="stage-heading"><div className="eyebrow">{String(s+1).padStart(2,'0')} / 08 · {stages[s][2]} {stages[s][2]===1?'minute':'minutes'} suggested</div><h1 ref={heading} tabIndex={-1}>{feedback?(preview?'Feedback preview':'Review your reasoning'):current.title}</h1><p className="stage-subtitle">{stages[s][0]} · Page {page+1} of {pages.length}</p></div>
- <div className="page-progress" aria-label={`Page ${page+1} of ${pages.length}`}><span style={{width:`${(page+1)/pages.length*100}%`}}/></div>
  {feedback?<section className="feedback page-feedback" id="feedback" aria-live="polite">{current.feedback}</section>:<div className="stage-body page-body">{current.body}</div>}
  {invalid.length>0&&<p className="error" role="alert">Complete the highlighted responses and remaining selections. Length requirements make space for reasoning; they do not assess its quality.</p>}
- <footer className="stage-footer page-footer"><div>{feedback?<Button secondary onClick={()=>{setFeedback(false);l.event('retry');window.scrollTo(0,0);}}>{preview?'Back to page':'Revise my response'}</Button>:<Button secondary disabled={(page===0&&(!preview||s===0))||l.busy} onClick={()=>{if(preview&&page===0)void l.navigate(s-1);else goPage(page-1);}}>Back</Button>}</div><Button disabled={l.busy||!!l.conflict} onClick={feedback?next:review}>{preview?(feedback?(page===pages.length-1?(s===7?'View completion':`Next: ${stages[s+1][0]}`):'Continue'):current.feedback?'View feedback':page===pages.length-1?(s===7?'View completion':`Next: ${stages[s+1][0]}`):'Continue'):feedback?(page===pages.length-1?(s===7?'Submit and finish':`Next: ${stages[s+1][0]}`):'Continue'):current.feedback?'Review my response':page===pages.length-1?(s===7?'Submit and finish':`Next: ${stages[s+1][0]}`):'Continue'} <span aria-hidden="true">→</span></Button></footer>
+ <footer className="stage-footer page-footer"><div>{feedback?<Button secondary onClick={()=>{setFeedback(false);l.event('retry');window.scrollTo(0,0);}}>{preview?'Back to page':'Revise my response'}</Button>:<Button secondary disabled={l.busy} onClick={()=>void back()}>{s===0&&page===0?'Back to start':'Back'}</Button>}</div><Button disabled={l.busy||!!l.conflict} onClick={feedback?next:review}>{preview?(feedback?(page===pages.length-1?(s===7?'View completion':`Next: ${stages[s+1][0]}`):'Continue'):current.feedback?'View feedback':page===pages.length-1?(s===7?'View completion':`Next: ${stages[s+1][0]}`):'Continue'):feedback?(page===pages.length-1?(s===7?'Submit and finish':`Next: ${stages[s+1][0]}`):'Continue'):current.feedback?'Review my response':page===pages.length-1?(s===7?'Submit and finish':`Next: ${stages[s+1][0]}`):'Continue'} <span aria-hidden="true">→</span></Button></footer>
 
  </>}
  </main><footer className="lesson-footer">Student guide · Prepare for each case class</footer></div><CaseDialog open={reference} onClose={()=>setReference(false)}/></div>;

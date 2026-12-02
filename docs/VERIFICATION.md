@@ -121,3 +121,9 @@ The server redacts all saved responses on submission and subsequent completed-at
 45 automated tests and the production build pass, including roster normalization, unlisted emails, instructor ownership, revoked access, session-version changes, legacy-code blocking for email-access cohorts, and complete-response redaction. The live API suite also passed these checks, preserved instructor access to original responses, and removed its synthetic cohort. Direct privilege checks confirmed browser roles cannot read the class-access configuration.
 
 The browser check verified that one email field opens an unfinished exercise and that a completed student sees completion and the two general handouts, with no submitted responses or personal summary. The email form fits a 390 px viewport without horizontal overflow. The current database security advisor reports no warning-level issues.
+
+## Navigation, progress and sign-out, December 2, 2026
+
+Added persistent Back, case-reference and Sign out controls, plus one overall progress bar. It counts all 29 current lesson and feedback pages (75 for preserved version 3 attempts) and shows full progress only after acknowledged completion. Back follows the preceding page, including across stage boundaries and through feedback. Required checkpoints and completed-response privacy remain unchanged.
+
+All 48 automated tests and the production build pass. Browser checks verified backward movement across stages, feedback ordering, instructor sign-out, a student draft saved before leaving a stage, and immediate sign-out after typing followed by successful response recovery on login. The top controls and progress bar fit a 390 px viewport without horizontal overflow. The changes require no database migration or backend deployment.

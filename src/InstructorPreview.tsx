@@ -34,7 +34,7 @@ export default function InstructorPreview(){
   {state==='checking'?<p role="status">Checking your admin access…</p>:<>
    <p>Sign in with your private admin code to preview every page without answering questions.</p>
    <p className="error" role="alert">{error}</p>
-   <div className="actions"><a className="button" href="#login">Sign in</a><Button secondary onClick={()=>setRetry(n=>n+1)}>Retry</Button></div>
+   <div className="actions"><a className="button" href="#instructor/login">Sign in</a><Button secondary onClick={()=>setRetry(n=>n+1)}>Retry</Button></div>
   </>}
  </main>}</>;
 }

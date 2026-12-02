@@ -1,3 +1,4 @@
+import SignOutButton from './SignOutButton';
 import {useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import Lesson from './Lesson';
@@ -13,7 +14,7 @@ import '@fontsource/source-serif-4/latin-400.css';
 import '@fontsource/source-serif-4/latin-500.css';
 import '@fontsource/source-serif-4/latin-400-italic.css';
 import './styles.css';
-function Header(){return <header className="site-header"><a className="brand" href="#"><span className="brand-icon" aria-hidden="true">c.</span>Case preparation guide</a><a href="#instructor/login" className="quiet-link">Instructor access ↗</a></header>;}
+function Header(){return <header className="site-header"><a className="brand" href="#"><span className="brand-icon" aria-hidden="true">c.</span>Case preparation guide</a><div className="header-actions"><a href="#instructor/login" className="quiet-link">Instructor access ↗</a>{sessionStorage.getItem('cg.session')&&<SignOutButton/>}</div></header>;}
 function Login({instructor=false}:{instructor?:boolean}){
  const [code,setCode]=useState(''),[email,setEmail]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  return <><Header/><main className="login-layout"><div><span className="eyebrow">{instructor?'Instructor workspace':'Case preparation guide'}</span><h1>{instructor?'Review the work.':'Start or resume the guide.'}</h1><p>{instructor?'Use your private admin code to preview every page, manage cohorts, and review student work.':'Your access code is your own CofC email from the class roster. No password is needed.'}</p>{!instructor&&<p className="hint">Your progress is saved under your email. After submission, you see completion and the preparation handouts. No score or completed answers are shown.</p>}</div>
