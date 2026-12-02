@@ -12,7 +12,8 @@ export default function SignOutButton({beforeSignOut,disabled=false}:{beforeSign
   const instructor=sessionStorage.getItem('cg.role')==='instructor';
   try{await api('logout');}catch{/* Local sign-out must also work offline or after session expiry. */}
   sessionStorage.removeItem('cg.session');sessionStorage.removeItem('cg.role');
-  location.hash=instructor?'instructor/login':'login';
+  const destination=instructor?'instructor/login':'login';
+  if(location.hash===`#${destination}`)location.reload();else location.hash=destination;
  }
  return <div className="sign-out-control"><button type="button" className="text-button" disabled={disabled||busy} onClick={()=>void leave()}>{busy?'Signing out…':'Sign out'}</button>{unsynced&&<div className="sign-out-warning" role="alert"><p>Your latest work has not synced. Stay here to retry or compare versions. If you sign out now, your recovery draft stays on this browser; it will not be available on another device.</p><button type="button" className="text-button" disabled={busy} onClick={()=>void leave(true)}>Sign out and keep local draft</button><button type="button" className="text-button" disabled={busy} onClick={()=>setUnsynced(false)}>Stay here</button></div>}</div>;
 }
