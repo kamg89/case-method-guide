@@ -3,7 +3,7 @@ import {readyToSubmit,validateStage,validAnswers,checks,feedbackFor,LESSON_VERSI
 import {csv,parseCsv} from '../src/api';
 import {fullAnswers} from './fixtures';
 describe('completion contract',()=>{
- it('requires every stage and meaningful fields',()=>{const a=fullAnswers();expect(readyToSubmit(a,[0,1,2,3,4,5,6,7])).toBe(true);expect(readyToSubmit(a,[0,1,2,3,4,5,6])).toBe(false);expect(validateStage(7,{...a,reflection:'ok'})).toContain('reflection');});
+ it('requires every stage and meaningful fields',()=>{const a=fullAnswers();expect(readyToSubmit(a,[0,1,2,3,4,5,6,7])).toBe(true);expect(readyToSubmit(a,[0,1,2,3,4,5,6])).toBe(false);expect(validateStage(7,{...a,reflection:''})).toEqual([]);});
  it('requires an AI description only when assistance was used',()=>{const a=fullAnswers();expect(validateStage(7,{...a,aiUse:'used'})).toContain('aiDetails');expect(validateStage(7,{...a,aiUse:'used',aiDetails:'Used a language model to critique my reasoning; checked every figure against Exhibit 1.'})).toEqual([]);});
  it('rejects forged enums and nonfinite numbers',()=>{const a=fullAnswers();expect(validateStage(3,{...a,revenueGrowth:'NaN',e1:'yes'})).toEqual(expect.arrayContaining(['revenueGrowth','e1']));expect(validateStage(0,{...a,privacy:'no'})).toContain('privacy');expect(validateStage(2,{...a,initialConfidence:'100'})).toContain('initialConfidence');});
  it('bounds payloads',()=>{expect(validAnswers({a:'ok'})).toBe(true);expect(validAnswers({a:{inject:true}})).toBe(false);expect(validAnswers({a:'x'.repeat(6001)})).toBe(false);});
@@ -15,6 +15,8 @@ describe('roster and export',()=>{
 });
 
 describe('discussion preparation revision',()=>{
- it('requires an opening contribution and separates the new lesson version',()=>{const a=fullAnswers();expect(LESSON_VERSION).toBe('warby-2024-v4');expect(validateStage(6,{...a,opening:''})).toContain('opening');expect(readyToSubmit({...a,opening:''},[0,1,2,3,4,5,6,7])).toBe(false);expect(validateStage(7,{...a,notesReady:''})).toContain('notesReady');});
+ it('requires a class contribution and separates the new lesson version',()=>{const a=fullAnswers();expect(LESSON_VERSION).toBe('warby-2024-v5');expect(validateStage(6,{...a,opening:''})).toContain('opening');expect(readyToSubmit({...a,opening:''},[0,1,2,3,4,5,6,7])).toBe(false);expect(validateStage(7,{...a,notesReady:''})).toContain('notesReady');});
  it('explains every plausible reading and discussion choice separately',()=>{for(const [stage,key] of [[0,'orientation'],[2,'scenario'],[6,'discussionMove'],[7,'transfer']] as const){const texts=checks[key].options.map(([value])=>feedbackFor(stage,{[key]:value}));expect(new Set(texts).size).toBe(checks[key].options.length);expect(texts.every(t=>t.length>100)).toBe(true);}});
 });
+
+ it('distinguishes revenue growth from margin percentage-point change',()=>{const a=fullAnswers();expect(feedbackFor(3,a)).toContain('Your margin calculation is correct.');expect(feedbackFor(3,{...a,marginChange:'2.5'})).toContain('Recheck the margin change.');expect(feedbackFor(3,{...a,marginChange:'-4.4'})).toContain('Recheck the margin change.');expect(validateStage(3,{...a,marginChange:''})).toContain('marginChange');});

@@ -1,13 +1,13 @@
-export const LESSON_VERSION = 'warby-2024-v4';
+export const LESSON_VERSION = 'warby-2024-v5';
 export const INITIAL_POSITION_STAGE = 2;
 export const stages = [
   ['What is a case?','Understand the method and start useful notes',1],
   ['Read the case','Meet the decision maker and study the exhibits',6],
-  ['Find the decision','Start your notes with the question and stakes',2],
-  ['Work with evidence','Record evidence and its limits',3],
-  ['Compare the options','Use a concept to compare and choose',4],
+  ['Find the decision','Identify the dilemma and who faces it',2],
+  ['Work with evidence','Explain what the figures show and what they do not',3],
+  ['Compare the options','Compare how each option uses a resource or capability',4],
   ['Test your argument','Address an objection and state your position',2],
-  ['Join the discussion','Prepare an opening and a useful question',3],
+  ['Join the discussion','Explain your recommendation and ask a useful question',3],
   ['Take stock','Review your notes and prepare to bring them',3],
 ] as const;
 export const choices = [
@@ -69,30 +69,30 @@ export const required:Record<number,Record<string,number>> = {
   0:{privacy:1},
   1:{},
   2:{decision:30,constraint:20,initial:1,initialConfidence:1},
-  3:{e1:1,e2:1,e6:1,revenueGrowth:1,storeGrowth:1,limits:40},
+  3:{e1:1,e2:1,e6:1,revenueGrowth:1,marginChange:1,limits:40},
   4:{comparison:90,recommendation:1,tradeoff:35},
   5:{objection:45,finalChoice:1,finalConfidence:1},
   6:{discussionReply:45,opening:50},
-  7:{reflection:40,notesReady:1,aiUse:1,debriefRead:1},
+  7:{notesReady:1,aiUse:1,debriefRead:1},
 };
 export function validateStage(stage:number,a:Answers):string[]{
  const issues:string[]=[];
  for(const [key,min] of Object.entries(required[stage]||{})) if(typeof a[key]!=='string'||a[key].trim().length<min) issues.push(key);
  const enums:Record<string,string[]>={orientation:checks.orientation.options.map(x=>x[0]),privacy:['yes'],initial:choices.map(x=>x[0]),scenario:['decision','evaluation','diagnosis'],recommendation:choices.map(x=>x[0]),finalChoice:choices.map(x=>x[0]),discussionMove:checks.discussionMove.options.map(x=>x[0]),transfer:checks.transfer.options.map(x=>x[0]),aiUse:['none','used'],debriefRead:['yes'],notesReady:['yes']};
  for(const key of Object.keys(required[stage]||{})) if(enums[key]&&!enums[key].includes(a[key])) issues.push(key);
- if(stage===3){for(const e of evidence)if(!['fact','interpretation','assumption'].includes(a[e.id]))issues.push(e.id);for(const k of ['revenueGrowth','storeGrowth']) if(!a[k]||!Number.isFinite(Number(a[k]))||Number(a[k])< -100||Number(a[k])>1000)issues.push(k);}
+ if(stage===3){for(const e of evidence)if(!['fact','interpretation','assumption'].includes(a[e.id]))issues.push(e.id);for(const k of ['revenueGrowth','marginChange']) if(!a[k]||!Number.isFinite(Number(a[k]))||Number(a[k])< -100||Number(a[k])>1000)issues.push(k);}
  if(stage===2||stage===5){const k=stage===2?'initialConfidence':'finalConfidence';if(!['1','2','3','4','5'].includes(a[k]))issues.push(k);}
  if(stage===7&&a.aiUse==='used'&&(!a.aiDetails||a.aiDetails.trim().length<20))issues.push('aiDetails');
  return [...new Set(issues)];
 }
 export function validAnswers(value:unknown):value is Answers {return !!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length<=60&&Object.entries(value).every(([k,v])=>/^[a-zA-Z][a-zA-Z0-9]*$/.test(k)&&typeof v==='string'&&v.length<=6000);}
 export function readyToSubmit(a:Answers,checkpoints:number[]){return stages.every((_,i)=>checkpoints.includes(i)&&validateStage(i,a).length===0);}
-export const responseLabels:Record<string,string>={comparison:'Comparison using one criterion and a course concept',notesReady:'Reviewed the preparation notes and what to bring',firstRead:'First reading: person, decision and stakes',orientation:'Reading strategy',initial:'Initial choice',initialReason:'Initial reasoning',initialConfidence:'Initial confidence',decision:'Decision question',constraint:'Constraint and uncertainty',scenario:'Case type',revenueGrowth:'Revenue growth %',storeGrowth:'Store growth %',limits:'Limits of the numbers',evidenceRef:'Evidence reference',criteria:'Decision criteria',storesCase:'Case for stores',digitalCase:'Case for digital',stagedCase:'Case for staged investment',recommendation:'Recommendation',tradeoff:'Trade-off',objection:'Response to objection',revisionReason:'Reason for revision or defense',finalChoice:'Final choice',finalConfidence:'Final confidence',opening:'Opening contribution',discussionMove:'Discussion move',discussionReply:'Discussion contribution',discussionReflect:'What the discussion added',transfer:'Transfer check',reflection:'Final reflection',aiUse:'AI assistance',aiDetails:'AI disclosure'};
+export const responseLabels:Record<string,string>={comparison:'Comparison using a resource or capability',notesReady:'Reviewed the preparation notes and what to bring',firstRead:'First reading: person, decision and stakes',orientation:'Reading strategy',initial:'Initial choice',initialReason:'Initial reasoning',initialConfidence:'Initial confidence',decision:'Main dilemma and question',constraint:'Constraint and uncertainty',scenario:'Case type',revenueGrowth:'Revenue growth %',storeGrowth:'Store growth % (earlier lesson)',marginChange:'Gross margin change (percentage points)',limits:'Meaning of revenue and gross margin changes',evidenceRef:'Evidence reference',criteria:'Decision criteria',storesCase:'Case for stores',digitalCase:'Case for digital',stagedCase:'Case for staged investment',recommendation:'Recommendation',tradeoff:'Trade-off',objection:'Response to objection',revisionReason:'Reason for revision or defense',finalChoice:'Final choice',finalConfidence:'Final confidence',opening:'My recommendation for the class discussion',discussionMove:'Discussion move',discussionReply:'Discussion contribution',discussionReflect:'What the discussion added',transfer:'Transfer check',reflection:'Final reflection',aiUse:'AI assistance',aiDetails:'AI disclosure'};
 for(const item of evidence)responseLabels[item.id]=`Evidence: ${item.text}`;
 export function choiceLabel(key:string){return choices.find(x=>x[0]===key)?.[1]||key;}
 export function feedbackFor(stage:number,a:Answers){
  const key=({0:'orientation',2:'scenario',6:'discussionMove',7:'transfer'} as const)[stage as 0|2|6|7];
  if(key){const feedback=checks[key].feedback as Record<string,string>;return feedback[a[key]]||'Compare the purpose and limitations of each approach.';}
- if(stage===3){const rev=(669.8-598.1)/598.1*100;return `${Math.abs(Number(a.revenueGrowth)-rev)<.15?'Your revenue calculation is correct.':'Recheck revenue growth.'} Revenue grew about 12.0%: (669.8 − 598.1) ÷ 598.1 × 100. ${Math.abs(Number(a.storeGrowth)-18.5)<.15?'Your store calculation is correct.':'Recheck store growth.'} The year-end store count grew 18.5%: (237 − 200) ÷ 200 × 100. These percentages describe different quantities. They do not measure the return on a new store.`;}
+ if(stage===3){const rev=(669.8-598.1)/598.1*100;return `${Math.abs(Number(a.revenueGrowth)-rev)<.15?'Your revenue calculation is correct.':'Recheck revenue growth.'} Revenue grew 12.0%: (669.8 − 598.1) ÷ 598.1 × 100. ${Math.abs(Number(a.marginChange)+2.5)<.05?'Your margin calculation is correct.':'Recheck the margin change.'} Gross margin changed by −2.5 percentage points: 54.5 − 57.0. For each $100 of sales, gross profit fell from $57.00 to $54.50. Total gross profit still rose, from $341.1m to $365.2m, because sales grew. Gross profit is sales less cost of goods sold; it is not the final profit after all expenses.`;}
  return 'Check whether your argument uses relevant evidence, explains its assumptions, and addresses the strongest alternative.';
 }

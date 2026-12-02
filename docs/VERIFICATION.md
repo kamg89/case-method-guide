@@ -1,6 +1,6 @@
 # Verification and timing
 
-Verified October 24, 2026. The automated checks and production build pass. The published instructor dashboard was also checked for roster display, private review saving, and export controls. Tests use synthetic learners; no real student records were imported.
+Verification history through December 2, 2026. The latest release checks are recorded in the final section. Automated and live API tests use disposable synthetic learners; the production roster and student work remain private.
 
 ## Checks
 
@@ -148,3 +148,14 @@ The registered instructor email opens a native password dialog. The password is 
 All 47 distinct automated tests and the production build pass. Added checks cover password verification, malformed hashes, revoked instructors, missing/outdated acceptance, atomic rollback, old sessions, receipt export and deletion, and browser-role denial for the new table/function. Live API regression checks passed with disposable synthetic students, including required acceptance and exported receipts. Their cohort and receipts were removed afterward. A read-only check confirmed the real cohort still has 18 students and its single existing attempt; no student agreement was submitted on a real student's behalf. The security advisor reported no warning-level issues.
 
 Local browser checks verified the unchecked disabled student agreement, student/admin routing, successful instructor password login, Escape/Cancel returning focus to the email field, and a password dialog fitting within a 390 px screen. Terms showed no horizontal overflow at that width. Student view and unrestricted preview remain available on the authenticated dashboard. These checks validate operation, not identity verification or legal enforceability.
+
+
+## Revision 5: clearer questions, evidence and preparation notes, December 2, 2026
+
+This revision keeps the eight stages, original case protagonist and investment choices. The opening now includes dilemmas, multiple questions and explaining past decisions. The case adds verified Wharton history, competition context, explicit trade-offs and two attributed photographs. All case evidence remains bounded by March 1, 2024. The revised narrative is 985 words, with each section below 170 words.
+
+Students calculate 12.0% revenue growth and a 2.5-percentage-point decline in gross margin, explain how both can occur and identify what to investigate. Resource and capability definitions now precede a comparison using one resource or capability across all options. Prompts state the task and its purpose in full sentences. Feedback distinguishes factual checks, authored examples and the student's own notes; open-ended reasoning is not graded. The classroom challenge and discussion prompts explain the contributions they practise. The extra written transfer reflection is removed. A five-point reading recap and a completed example show what preparation notes to bring. The sample PDF was rendered and inspected as one page with 11 pt body text.
+
+The case-reference button is beside the stage number. Inline Exhibit 1 opens the relevant exhibit, with visible Close and keyboard Escape support. Per-stage suggested minutes are removed. Desktop and 390 px browser review covered the introduction, photos, case, question prompts, calculations and feedback, resource comparison, challenge, discussion and sample notes. The mobile exhibit has no horizontal overflow and keeps Close visible. Closing returns focus to the originating reference. The guide now has 30 reading/task/feedback screens and retains a 24-minute authoring budget; actual learner timing remains unvalidated until piloted.
+
+All **50 automated tests** and the production build pass. New checks cover margin-change feedback and validation, the removed reflection requirement, page navigation and preservation of version 4's original completion contract. The live API suite passed with version 5 synthetic students, including rejection of a missing margin calculation, every checkpoint, response privacy after completion, concurrent revisions, telemetry deduplication, review/export, reopening and revocation. The synthetic cohort was deleted after testing. A read-only database check confirmed the one existing version 4 attempt remains; no SQL migration, reset or conversion was performed. The dedicated Edge Function was deployed as version 13. Existing versions 3 and 4 retain their response requirements. The public source and build scan found no private credentials or roster values.

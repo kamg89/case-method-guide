@@ -11,13 +11,13 @@ The case date is **March 1, 2024**. The primary business source is [Warby Parker
 | Stores at year end | 200 | 237 | Item 7, key business metrics/store count |
 | Stores offering in-person eye exams | Not used | 194 | Item 1, business overview/retail stores |
 
-Revenue growth: `(669.8 - 598.1) / 598.1 * 100 = 11.9879...%`, or **12.0%** to one decimal place. Store-count growth: `(237 - 200) / 200 * 100 = 18.5%`. These are company revenue and year-end footprint changes, not causal estimates or new-store returns. Parentheses denote losses.
+Revenue growth: `(669.8 - 598.1) / 598.1 * 100 = 11.9879...%`, or **12.0%** to one decimal place. Gross-margin change: `54.5 - 57.0 = -2.5` **percentage points**. This is not a 2.5% relative decline. Each $100 of revenue produced $2.50 less gross profit, although total gross profit increased. Management attributes the decline mainly to the mix of lower-margin contact lenses, doctor salaries and occupancy costs, partly offset by laboratory efficiencies and progressive-lens mix (Item 7, gross profit). These company totals cannot establish which next investment would have the better return. Preserved lesson versions 3 and 4 also ask store-count growth: `(237 - 200) / 200 * 100 = 18.5%`. Parentheses denote losses.
 
 The filing describes customers using physical and digital channels and management's view of stores as a source of awareness/acquisition. Customer journeys are illustrated without inventing a conversion rate or causal attribution. Management claims are labeled as such. The 194-store exam count is a reported fact, not an estimate of the benefit of exams.
 
 The following are original instructional constructions: the investment review, its timing and agenda, a choice about the next increment of investment, the three competing priorities, possible investment mechanisms, missing-evidence questions, all objections and simulated contributions, and the annotated recommendations. No fictional executive quote is attributed to a real person. Exhibit 3 contains explicitly instructional proposals. The public evidence does not supply a budget, site forecast, matched-market experiment, or channel-specific return model; the app does not invent these as company facts.
 
-The 949-word narrative is original prose. It discusses strategy through customer value, incremental economics, capability fit, reversibility and opportunity cost. It is divided into short reading pages, followed by three exhibits. The original source is optional; all evidence needed to complete the exercise appears inside the app.
+The 985-word narrative is original prose. It discusses strategy through customer needs, competition, incremental economics, capabilities, reversibility and opportunity cost. It is divided into short reading pages, followed by three exhibits. The original source is optional; all evidence needed to complete the exercise appears inside the app.
 
 Broad case-method principles were informed by William Ellet, *The Case Study Handbook: A Student's Guide*, revised edition, Harvard Business Review Press, 2018, supplied privately by the instructor. That book, the supplied Harvard screenshots, Harvard cases, illustrations, video, and transcripts are not distributed here. The case, sequence, exercises, feedback and design were independently authored. The preserved version 3 first lesson page includes the brief, attributed quotation "Cases provide information and express no conclusions about that information." from page 15. The guide's other explanations paraphrase broad principles, including purposeful rereading, making an argument and preparing for discussion. This is not a lightly renamed version of the supplied restaurant case.
 
@@ -29,7 +29,7 @@ The author also privately reviewed *LePrix: Reinventing How Businesses Source Pr
 
 The short resource-based view introduction draws on Jay Barney, "Firm Resources and Sustained Competitive Advantage," *Journal of Management*, 17, 1991, pp. 99–120, [doi:10.1177/014920639101700108](https://doi.org/10.1177/014920639101700108). It introduces the distinction between a useful resource and evidence of a lasting advantage. The Warby Parker applications are instructional interpretations, not findings reported by the paper.
 
-The customer value/capabilities/economics comparison framework is an original teaching tool, not a named comprehensive theory. Opportunity cost uses its standard meaning, the value of the best alternative forgone. The activities ask learners to apply these ideas and identify limitations, then transfer a lesson to another case.
+Version 5 distinguishes resources (what a company has) from capabilities (what it can do), then asks students to choose one and compare how each investment could use or strengthen it. The resource-based view introduces value, rarity, imitation and substitution without claiming the case establishes a lasting advantage. Opportunity cost uses its standard meaning, the value of the best alternative forgone. The earlier original comparison framework is retained only in preserved lesson versions 3 and 4.
 
 ## Printable preparation checklist
 
@@ -39,3 +39,12 @@ The one-page student handout uses original wording based on the exercise and bro
 ## Sample preparation notes
 
 The completed sample uses the guide's original Warby Parker case and exhibits. Its calculations use the same reported figures documented above. The selective-store recommendation, comparisons, assumptions, objection and discussion question are authored examples, not company statements or an official answer. The sample appears with the completion materials and asks students to prepare their own notes.
+
+
+## Founding, competition and photographs
+
+All four founders were Wharton MBA classmates: Dave Gilboa, Neil Blumenthal, Andrew Hunt and Jeffrey Raider. Wharton confirms their identities and 2010 launch in its [2015 commencement announcement](https://news.wharton.upenn.edu/press-releases/2015/03/neil-blumenthal-dave-gilboa-co-ceos-co-founders-warby-parker-keynote-2015-wharton-school-mba-graduation/). The [2013 Wharton Magazine account](https://magazine.wharton.upenn.edu/digital/neil-blumenthal-shares-the-warby-parker-story/) dates the online launch to February 2010. [Knowledge at Wharton, 2013](https://knowledge.wharton.upenn.edu/article/what-eyewear-startup-warby-parker-sees-that-others-dont/) describes Luxottica's brands and retail chains and the opening of the first permanent store. These sources predate the case.
+
+The 2023 filing's Item 1 competition section identifies EssilorLuxottica, VSP, independent optical shops and other physical/digital competitors, and competition on quality, style, price and brand. The case's questions about rivals, local demand, service and the cost of waiting are instructional analysis, not quantified claims about market share or returns.
+
+The case contains a real photograph of co-founder Dave Gilboa and a real 2019 store photograph. Both are credited and licensed CC BY 2.0; the portrait is displayed from a two-image OpenStax figure. Creator credits, exact sources, display treatment and license links are in [photo attribution](../public/images/ATTRIBUTION.md). The photographs illustrate people and setting; they are not evidence of the proposed investments' performance.

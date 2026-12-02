@@ -7,7 +7,7 @@
 3. Expand **Roster email access** and select **Enable roster email access**. Students will use their roster email as their access code, without a password.
 4. Expand **Add students and manage access**. Import a CSV with the headers `student_id,display_name`, using each student's roster email as `student_id`. Emails are trimmed and lowercased. The import is transactional; invalid or duplicate rows reject the whole import. Import up to 200 rows at once, with a maximum of 500 students per cohort.
 5. Give students the [student address](https://kamg89.github.io/case-method-guide/#login) through your course communications. They enter their own roster email, read the participation terms, and check the agreement before selecting **Agree and sign in**. The checkbox starts unchecked each time. Unlisted emails cannot sign in. Email ownership is not verified, as selected by the instructor.
-6. Students complete all eight stages, reflection and AI disclosure. After submission, the student interface and API show completion without saved answers, confidence changes, scores or instructor reviews. General checklist, sample notes and debrief remain available. Students can download their own notes before submitting. Instructor review is optional for completion.
+6. Students complete all eight stages, required responses, the preparation-notes acknowledgment and AI disclosure. After submission, the student interface and API show completion without saved answers, confidence changes, scores or instructor reviews. General checklist, sample notes and debrief remain available. Students can download their own notes before submitting. Instructor review is optional for completion.
 
 The initial EMBA roster is stored only in the private local setup file and dedicated database, not in this repository. All 18 supplied email logins were checked before the honor-code release, without creating learner attempts. No honor-code acceptance was submitted on their behalf. Email-only access permits impersonation before completion; the instructor explicitly selected this simpler access method after considering that limitation. Reopening a submission makes its saved responses available through that student's login again.
 
@@ -35,7 +35,7 @@ The preview verifies instructor access through the server's existing instructor-
 
 Use the stage and page selectors to jump anywhere, including the completion screen. **View feedback** opens feedback without an answer. **Recommendation branch**, available in the comparison, challenge, and discussion stages, switches the store, digital, and staged recommendation branches. You may enter optional trial answers; preview responses stay in memory and never create student attempts, completion records, or timing events. Reloading starts a fresh preview. Returning from a hidden tab rechecks access and preserves the preview while authorization remains valid.
 
-Students use their roster email as their access code and must satisfy the existing server-validated questions, checkpoints, reflection, and disclosure. No database migration or backend change is needed for preview.
+Students use their roster email as their access code and must satisfy the server-validated questions, checkpoints, preparation-notes acknowledgment, and disclosure. No database migration or backend change is needed for preview.
 
 ## Review, export and reopen
 
@@ -62,6 +62,8 @@ If the instructor code is lost, use the private local copy first. If it must be 
 ## Navigation and signing out
 
 The bar at the top shows position through the whole guide, including feedback pages: current page, total pages, and pages left after the current one. It reaches full completion only after the server acknowledges submission. Going back moves the position indicator back; it does not erase completed checkpoints. The saved lesson version determines the total.
+
+**Open case & exhibits** is beside the stage number in the main lesson area. Exhibit references within the case also open the relevant exhibit in place. **Close** or Escape returns to the same page. No per-stage suggested minutes are displayed.
 
 **Back** works between pages and across stage boundaries. On the first or completed screen it returns to the start. Completed student records remain closed to answer review. The top controls remain visible while scrolling, including on phones.
 
@@ -113,7 +115,7 @@ Supabase CLI authentication is required. Custom code/session authentication is w
 
 For future SQL changes: inspect the project name and reference, review a new additive migration, test against local PGlite or a disposable database, and apply it only to `apyakpyzoealaxbvhqnn`. Do not use `supabase db reset`, an unverified `--linked` target, or credentials from another app. Do not reapply the already-installed initial migration. Schema migrations are not run by GitHub Actions. Existing migrations are immutable.
 
-The frontend's GitHub Actions variable `VITE_API_URL` is the public endpoint above. Frontend deployment needs no database/service-role secret. A push to `main` tests, builds and publishes GitHub Pages. A failed build does not replace the existing site. New attempts use `warby-2024-v4` (20–25 minutes). Existing version 3 attempts resume the preserved original lesson and retain its original duration and requirements. Both frontend and server select rules by the saved version. A cached older client must reload before saving a new version 4 attempt. Future changes must preserve old implementations or provide a deliberate migration; never silently reinterpret saved responses.
+The frontend's GitHub Actions variable `VITE_API_URL` is the public endpoint above. Frontend deployment needs no database/service-role secret. A push to `main` tests, builds and publishes GitHub Pages. A failed build does not replace the existing site. New attempts use `warby-2024-v5` (20–25 minutes, 30 short reading/task/feedback screens). Existing version 3 and 4 attempts resume their preserved lesson and completion requirements. Version 5 replaces the store-count calculation with gross-margin change, and replaces the extra written transfer reflection with a reading recap and sample preparation notes. The frontend and server select response rules by the saved version. A cached older client must reload before saving a new version 5 attempt. Future changes must preserve old implementations or provide a deliberate migration; never silently reinterpret saved responses.
 
 ## Free service availability and paused companion apps
 

@@ -94,7 +94,7 @@ export function makeHandler(db:any){return async(req:Request)=>{
     const cohort=unwrap(await db.from('cg_cohorts').select('name,deadline').eq('id',learner.cohort_id).single());
     return send({attempt:studentAttempt(a),name:learner.display_name,cohort});
    }
-   check(['warby-2024-v3',LESSON_VERSION].includes(a.lesson_version),'This lesson version is not supported. Contact your instructor.',409);
+   check(['warby-2024-v3','warby-2024-v4',LESSON_VERSION].includes(a.lesson_version),'This lesson version is not supported. Contact your instructor.',409);
    const {INITIAL_POSITION_STAGE,validateStage,readyToSubmit}=lessonFor(a.lesson_version);
    if(b.action==='save'){
     check(!a.completed_at,'This exercise is complete.',409);

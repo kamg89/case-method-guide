@@ -1,10 +1,11 @@
+import {LESSON_VERSION} from '../shared/lesson.ts';
 import {TERMS_VERSION} from '../shared/login-terms.ts';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 const url=process.env.VITE_API_URL,code=process.env.INSTRUCTOR_CODE;
 assert(url&&code,'Set VITE_API_URL and INSTRUCTOR_CODE in .env.private, which is gitignored.');
 assert.equal(url,'https://apyakpyzoealaxbvhqnn.supabase.co/functions/v1/case-guide','Refusing to test against a different project.');
-async function call(action,data={},token=''){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...(token?{'x-case-session':token}:{})},body:JSON.stringify({action,...(['emailLogin','login'].includes(action)?{termsAccepted:true,termsVersion:TERMS_VERSION}:{}),...(action==='save'?{lessonVersion:'warby-2024-v4'}:{}),...data})});return {status:r.status,body:await r.json()};}
+async function call(action,data={},token=''){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...(token?{'x-case-session':token}:{})},body:JSON.stringify({action,...(['emailLogin','login'].includes(action)?{termsAccepted:true,termsVersion:TERMS_VERSION}:{}),...(action==='save'?{lessonVersion:LESSON_VERSION}:{}),...data})});return {status:r.status,body:await r.json()};}
 const owner=(await call('login',{code})).body.token;assert(owner,'Instructor login failed');
 let cohort;
 try{
@@ -18,11 +19,11 @@ try{
  const t1=(await call('emailLogin',{email:' QA-A@EXAMPLE.TEST '})).body.token,t2=(await call('emailLogin',{email:'qa-b@example.test'})).body.token;
  assert(t1&&t2,'Email sign-in failed');
  assert.equal((await call('cohorts',{},t1)).status,403);
- let a=(await call('load',{},t1)).body.attempt;const b=(await call('load',{},t2)).body.attempt;assert.notEqual(a.id,b.id);
+ let a=(await call('load',{},t1)).body.attempt;const b=(await call('load',{},t2)).body.attempt;assert.notEqual(a.id,b.id);assert.equal(a.lesson_version,LESSON_VERSION);
  const prose='I would compare incremental demand and full costs using Exhibit 1 and a matched-market test. The totals alone do not establish the return on a particular investment.';
- const responses={comparison:prose,notesReady:'yes',firstRead:prose,orientation:'investigate',privacy:'yes',initial:'stores',initialReason:prose,initialConfidence:'3',decision:prose,constraint:prose,scenario:'decision',e1:'fact',e2:'interpretation',e3:'assumption',e4:'fact',e5:'interpretation',e6:'assumption',revenueGrowth:'12',storeGrowth:'18.5',limits:prose,evidenceRef:'Exhibit 1',criteria:prose,storesCase:prose,digitalCase:prose,stagedCase:prose,recommendation:'stores',tradeoff:prose,objection:prose,revisionReason:prose,finalChoice:'staged',finalConfidence:'4',opening:prose,discussionMove:'assumption',discussionReply:prose,discussionReflect:prose,transfer:'separate',reflection:prose,aiUse:'used',aiDetails:'Synthetic automated test response. These records will be deleted after the test.',debriefRead:'yes'};
+ const responses={comparison:prose,notesReady:'yes',firstRead:prose,orientation:'investigate',privacy:'yes',initial:'stores',initialReason:prose,initialConfidence:'3',decision:prose,constraint:prose,scenario:'decision',e1:'fact',e2:'interpretation',e3:'assumption',e4:'fact',e5:'interpretation',e6:'assumption',revenueGrowth:'12',marginChange:'-2.5',limits:prose,evidenceRef:'Exhibit 1',criteria:prose,storesCase:prose,digitalCase:prose,stagedCase:prose,recommendation:'stores',tradeoff:prose,objection:prose,revisionReason:prose,finalChoice:'staged',finalConfidence:'4',opening:prose,discussionMove:'assumption',discussionReply:prose,discussionReflect:prose,transfer:'separate',aiUse:'used',aiDetails:'Synthetic automated test response. These records will be deleted after the test.',debriefRead:'yes'};
  assert.equal((await call('save',{revision:a.revision,responses,stage:7,checkpoint:true,submit:true},t1)).status,400);
- for(let stage=0;stage<8;stage++){const stageResponses=stage===0?{privacy:responses.privacy}:stage===1?{privacy:responses.privacy,firstRead:responses.firstRead}:responses;const saved=await call('save',{revision:a.revision,responses:stageResponses,stage,checkpoint:true},t1);assert.equal(saved.status,200,JSON.stringify(saved.body));a=saved.body.attempt;if(stage===2)assert.equal((await call('save',{revision:a.revision,responses:{...responses,initial:'digital'},stage},t1)).status,400);}
+ for(let stage=0;stage<8;stage++){if(stage===3){const withoutMargin={...responses};delete withoutMargin.marginChange;assert.equal((await call('save',{revision:a.revision,responses:withoutMargin,stage,checkpoint:true},t1)).status,400);}const stageResponses=stage===0?{privacy:responses.privacy}:stage===1?{privacy:responses.privacy,firstRead:responses.firstRead}:responses;const saved=await call('save',{revision:a.revision,responses:stageResponses,stage,checkpoint:true},t1);assert.equal(saved.status,200,JSON.stringify(saved.body));a=saved.body.attempt;if(stage===2)assert.equal((await call('save',{revision:a.revision,responses:{...responses,initial:'digital'},stage},t1)).status,400);}
  assert.equal((await call('save',{revision:a.revision-1,responses,stage:7},t1)).status,409);
  const eventId=randomUUID();for(let i=0;i<2;i++)assert.equal((await call('event',{id:eventId,stage:7,kind:'feedback'},t1)).status,200);
  const bucket=Math.floor(Date.now()/15000);for(const visible of [1000,1500])assert.equal((await call('tick',{bucket,stage:7,visible,active:visible},t1)).status,200);

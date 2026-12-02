@@ -19,7 +19,7 @@ describe('guide navigation',()=>{
  });
  it('derives progress from each saved lesson version, including its feedback pages',()=>{
   const all=(factory:typeof learningPages)=>Array.from({length:8},(_,s)=>factory({s,a:{},field:()=>null,options:()=>null,set:()=>()=>{},initialLocked:false,invalid:[]}));
-  expect(guideProgress(all(learningPages),{stage:0,page:0,feedback:false}).total).toBe(29);
+  expect(guideProgress(all(learningPages),{stage:0,page:0,feedback:false}).total).toBe(30);
   expect(guideProgress(all(legacyLearningPages),{stage:0,page:0,feedback:false}).total).toBe(75);
  });
 });
