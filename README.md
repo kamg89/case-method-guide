@@ -3,7 +3,7 @@
 A guide for MBA and EMBA students to prepare each assigned case before class through close reading, analysis, and discussion notes. Learners make an investment recommendation for Warby Parker, examine evidence, respond to an objection, experience an authored discussion, and finish with a debrief and reflection. The practice exercise is complete in the app; students repeat the preparation process for each case in their course.
 
 - [Open the exercise](https://kamg89.github.io/case-method-guide/)
-- [Admin preview](https://kamg89.github.io/case-method-guide/#instructor/preview), using your private instructor code
+- [Admin preview](https://kamg89.github.io/case-method-guide/#instructor/preview), after instructor sign-in
 - [Instructor sign-in](https://kamg89.github.io/case-method-guide/#instructor/login)
 - [Operating guide](docs/OPERATIONS.md)
 - [Sources and instructional assumptions](docs/SOURCES.md)
@@ -11,9 +11,9 @@ A guide for MBA and EMBA students to prepare each assigned case before class thr
 
 The completion screen asks students to download and print a one-page [case preparation checklist](public/downloads/case-preparation-checklist.pdf). It covers reading, analysis, notes, preparation with teammates, and class discussion.
 
-The eight stages are divided into short pages. Responses save automatically. Students use their roster email as their access code, with no password, and can resume unfinished work on another device. After submission, students see completion and general preparation materials, without saved answers or scores. Required checkpoints, reflection, and AI disclosure determine completion; no automated grade or instructor approval is needed. AI assistance is allowed with disclosure.
+The eight stages are divided into short pages. Responses save automatically. Students use their roster email as their access code, with no password, accept an honor-code agreement at sign-in, and can resume unfinished work on another device. After submission, students see completion and general preparation materials, without saved answers or scores. Required checkpoints, reflection, and AI disclosure determine completion; no automated grade or instructor approval is needed. AI assistance is allowed with disclosure.
 
-The public repository contains code and original instructional material. Student records and credential hashes live in a separate Supabase project. Roster emails, private instructor access codes, exports, source attachments, and local configuration are excluded from the repository. The private admin preview keeps optional trial answers in memory and creates no student records.
+The public repository contains code and original instructional material. Student records and credential hashes live in a separate Supabase project. Roster emails, private instructor access codes, exports, source attachments, and local configuration are excluded from the repository. Instructor email sign-in opens a password prompt; the private admin code remains a backup. Acceptance dates and terms versions are visible only to the instructor. The private admin preview keeps optional trial answers in memory and creates no student records.
 
 ## Run locally
 

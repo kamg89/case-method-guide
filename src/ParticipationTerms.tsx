@@ -1,0 +1,2 @@
+import {loginTerms,TERMS_VERSION} from '../shared/login-terms';
+export default function ParticipationTerms(){return <><ul className="participation-terms">{loginTerms.map(([title,body])=><li key={title}><strong>{title}.</strong> {body}</li>)}</ul><p className="hint">This is your personal honor-code commitment. It does not replace the course or university’s academic integrity rules. <a href="#privacy" target="_blank" rel="noreferrer">Privacy and records</a> · Terms version {TERMS_VERSION}</p></>;}

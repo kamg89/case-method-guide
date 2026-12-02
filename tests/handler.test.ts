@@ -1,3 +1,5 @@
+import {TERMS_VERSION} from '../shared/login-terms';
+import {passwordHash} from '../supabase/functions/case-guide/password';
 import {PGlite} from '@electric-sql/pglite';
 import {beforeAll,afterAll,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
@@ -35,13 +37,13 @@ class Query{
  if(this.sorts.length)sql+=' order by '+this.sorts.join(',');if(this.rangeValue.length)sql+=` limit ${this.rangeValue[1]-this.rangeValue[0]+1} offset ${this.rangeValue[0]}`;
  if(this.op!=='select')sql+=' returning '+this.fields;const r=await pg.query<any>(sql,args);if(this.options.count)return{data:null,count:r.rows[0].count,error:null};if(this.singleMode&&!r.rows.length&&!this.optional)return{data:null,error:{message:'not found'}};return{data:this.singleMode?r.rows[0]||null:r.rows,error:null};}catch(e:any){return{data:null,error:{message:e.message,code:e.code}};}}
 }
-async function call(action:string,data:any={},token=''){const r=await handler(new Request('https://test/functions/v1/case-guide',{method:'POST',headers:{'Content-Type':'application/json','x-case-session':token,origin:'http://127.0.0.1:4173'},body:JSON.stringify({action,...(action==='save'?{lessonVersion:LESSON_VERSION}:{}),...data})}));return{status:r.status,body:await r.json()};}
-beforeAll(async()=>{pg=new PGlite();await pg.exec('create role anon;create role authenticated;create role service_role bypassrls;');await pg.exec(readFileSync('supabase/migrations/20261024213014_case_guide.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202211951_class_email_login.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202212706_email_only_access.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202222911_instructor_email_access.sql','utf8'));const db={from:(t:string)=>new Query(t),rpc:async(name:string,args:any)=>{try{const vals=Object.values(args);const r=await pg.query<any>(`select ${name}(${Object.keys(args).map((k,i)=>`${k} => $${i+1}`).join(',')}) as data`,vals.map(v=>typeof v==='object'?JSON.stringify(v):v));return{data:r.rows[0].data,error:null};}catch(e:any){return{data:null,error:{message:e.message,code:e.code}};}}};handler=makeHandler(db);
+async function call(action:string,data:any={},token=''){const r=await handler(new Request('https://test/functions/v1/case-guide',{method:'POST',headers:{'Content-Type':'application/json','x-case-session':token,origin:'http://127.0.0.1:4173'},body:JSON.stringify({action,...(['emailLogin','login'].includes(action)?{termsAccepted:true,termsVersion:TERMS_VERSION}:{}),...(action==='save'?{lessonVersion:LESSON_VERSION}:{}),...data})}));return{status:r.status,body:await r.json()};}
+beforeAll(async()=>{pg=new PGlite();await pg.exec('create role anon;create role authenticated;create role service_role bypassrls;');await pg.exec(readFileSync('supabase/migrations/20261024213014_case_guide.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202211951_class_email_login.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202212706_email_only_access.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202222911_instructor_email_access.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202225038_login_honor_and_password.sql','utf8'));const db={from:(t:string)=>new Query(t),rpc:async(name:string,args:any)=>{try{const vals=Object.values(args);const r=await pg.query<any>(`select ${name}(${Object.keys(args).map((k,i)=>`${k} => $${i+1}`).join(',')}) as data`,vals.map(v=>v!==null&&typeof v==='object'?JSON.stringify(v):v));return{data:r.rows[0].data,error:null};}catch(e:any){return{data:null,error:{message:e.message,code:e.code}};}}};handler=makeHandler(db);
  for(const code of ['owner-test','owner-two'])await pg.query("insert into cg_credentials(role,token_hash) values('instructor',$1)",[await hash(code)]);
  teacher=(await call('login',{code:'owner-test'})).body.token;secondTeacher=(await call('login',{code:'owner-two'})).body.token;
  cohort=(await call('createCohort',{name:'Synthetic QA cohort'},teacher)).body.cohort.id;
  const imported=await call('importRoster',{cohortId:cohort,rows:[{student_id:'T1',display_name:'Synthetic Student'}]},teacher);expect(imported.status).toBe(200);
- student=(await call('login',{code:imported.body.codes[0].code})).body.token;
+ const signedStudent=await call('login',{code:imported.body.codes[0].code});expect(signedStudent.status).toBe(200);student=signedStudent.body.token;
  learner=(await pg.query<any>('select id from cg_learners')).rows[0].id;
 },30000);
 afterAll(async()=>await pg.close());
@@ -140,4 +142,34 @@ it('requires the private instructor credential for email-based admin login',asyn
  await pg.query('update cg_credentials set revoked_at=now() where id=$1',[id]);
  expect((await call('instructorLogin',{email:'teacher@example.test',code})).status).toBe(401);
  expect((await call('cohorts',{},signed.body.token)).status).toBe(401);
+});
+
+it('shows a password step only for active instructor emails and requires the stored password',async()=>{
+ const password='Synthetic password for testing';
+ const id=(await pg.query<any>("insert into cg_credentials(role,token_hash,login_email,password_hash) values('instructor',$1,'password-admin@example.test',$2) returning id",[await hash('backup-test-code'),await passwordHash(password)])).rows[0].id;
+ const start=await call('beginLogin',{email:' PASSWORD-ADMIN@EXAMPLE.TEST '});expect(start.body).toEqual({kind:'instructor'});
+ expect((await call('beginLogin',{email:'unknown@example.test'})).body).toEqual({kind:'student'});
+ expect((await call('adminPasswordLogin',{email:'password-admin@example.test',password:'wrong'})).status).toBe(401);
+ const result=await call('adminPasswordLogin',{email:'password-admin@example.test',password});expect(result.status).toBe(200);expect(result.body.role).toBe('instructor');expect(result.body.password_hash).toBeUndefined();
+ expect((await call('cohorts',{},result.body.token)).status).toBe(200);
+ await pg.query('update cg_credentials set revoked_at=now() where id=$1',[id]);
+ expect((await call('beginLogin',{email:'password-admin@example.test'})).body).toEqual({kind:'student'});
+ expect((await call('adminPasswordLogin',{email:'password-admin@example.test',password})).status).toBe(401);
+});
+
+it('requires current honor-code acceptance and keeps receipts after logout',async()=>{
+ const c=(await call('createCohort',{name:'Synthetic honor cohort'},teacher)).body.cohort.id;
+ await call('enableEmailAccess',{cohortId:c},teacher);
+ await call('importRoster',{cohortId:c,rows:[{student_id:'honor@example.test',display_name:'Honor test'}]},teacher);
+ for(const data of [{termsAccepted:false},{termsAccepted:undefined},{termsVersion:'old-version'}])expect((await call('emailLogin',{email:'honor@example.test',...data})).status).toBe(400);
+ const before=(await pg.query<any>('select count(*)::int as n from cg_login_agreements g join cg_learners l on l.id=g.learner_id where l.cohort_id=$1',[c])).rows[0].n;expect(before).toBe(0);
+ const signed=await call('emailLogin',{email:'honor@example.test'});expect(signed.status).toBe(200);
+ const report=(await call('export',{cohortId:c},teacher)).body;expect(report.agreements).toHaveLength(1);expect(report.agreements[0].terms_version).toBe(TERMS_VERSION);expect(report.agreements[0].accepted_at).toBeTruthy();expect(report.rows[0].agreement).toEqual(report.agreements[0]);
+ const old='a'.repeat(48);const row=(await pg.query<any>('select id from cg_credentials where learner_id=$1 and revoked_at is null',[report.rows[0].id])).rows[0];
+ await pg.query("insert into cg_sessions(token_hash,credential_id,expires_at) values($1,$2,now()+interval '1 day')",[await hash(old),row.id]);
+ expect((await call('load',{},old)).status).toBe(401);
+ await call('logout',{},signed.body.token);
+ expect((await call('export',{cohortId:c},teacher)).body.agreements).toHaveLength(1);
+ expect((await call('deleteCohort',{cohortId:c,confirm:'Synthetic honor cohort'},teacher)).status).toBe(200);
+ expect((await pg.query<any>('select count(*)::int as n from cg_login_agreements where learner_id=$1',[report.rows[0].id])).rows[0].n).toBe(0);
 });

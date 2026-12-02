@@ -1,5 +1,7 @@
 import { LESSON_VERSION, validAnswers } from '../../../shared/lesson.ts';
 import {normalizeEmail,validEmail} from './email.ts';
+import {verifyPassword} from './password.ts';
+import {TERMS_VERSION} from '../../../shared/login-terms.ts';
 import { lessonFor } from '../../../shared/versions.ts';
 const origins = new Set(['https://kamg89.github.io','http://127.0.0.1:4173','http://localhost:4173']);
 export async function hash(s:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).map(x=>x.toString(16).padStart(2,'0')).join('');}
@@ -23,13 +25,23 @@ export function makeHandler(db:any){return async(req:Request)=>{
   while(true){const {value,done}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>100000){await reader.cancel();throw new HttpError(413,'Request is too large.');}body+=decoder.decode(value,{stream:true});}body+=decoder.decode();
   let b:any;try{b=JSON.parse(body);}catch{throw new HttpError(400,'Invalid request.');}check(b&&typeof b==='object'&&!Array.isArray(b),'Invalid request.');
   if(b.action==='health')return send({ok:true,version:LESSON_VERSION});
-  if(b.action==='login'||b.action==='emailLogin'||b.action==='instructorLogin'){
+  if(['beginLogin','login','emailLogin','instructorLogin','adminPasswordLogin'].includes(b.action)){
    const ip=(req.headers.get('x-forwarded-for')||'unknown').split(',')[0].trim();
    const bucket=Math.floor(Date.now()/600000);
    // Allow a whole class behind one campus IP; also limit each email separately.
    const allowed=unwrap(await db.rpc('cg_rate_limit',{p_key:await hash('login:'+ip),p_bucket:bucket,p_limit:120}));check(allowed,'Too many attempts. Wait ten minutes before trying again.',429);
+   if(b.action==='beginLogin'){
+    const email=normalizeEmail(b.email);check(validEmail(email),'Enter a valid email address.');
+    const c=unwrap(await db.from('cg_credentials').select('id').eq('login_email',email).eq('role','instructor').is('revoked_at',null).maybeSingle());
+    return send({kind:c?'instructor':'student'});
+   }
    let credential:any;let classVersion:string|null=null;
-   if(b.action==='instructorLogin'){
+   if(b.action==='adminPasswordLogin'){
+    const email=normalizeEmail(b.email);check(validEmail(email)&&typeof b.password==='string'&&b.password.length>0&&b.password.length<=256,'Enter your instructor email and password.');
+    const allowed=unwrap(await db.rpc('cg_rate_limit',{p_key:await hash('admin-password:'+email),p_bucket:bucket,p_limit:5}));check(allowed,'Too many password attempts. Wait ten minutes before trying again.',429);
+    credential=unwrap(await db.from('cg_credentials').select('*').eq('login_email',email).eq('role','instructor').is('revoked_at',null).maybeSingle());
+    check(credential?.password_hash&&await verifyPassword(b.password,credential.password_hash),'The email or password is not valid.',401);
+   }else if(b.action==='instructorLogin'){
     const email=normalizeEmail(b.email);check(validEmail(email)&&text(b.code,80),'Enter your instructor email and private admin code.');
     const emailAllowed=unwrap(await db.rpc('cg_rate_limit',{p_key:await hash('instructor-email:'+email),p_bucket:bucket,p_limit:15}));check(emailAllowed,'Too many attempts. Wait ten minutes before trying again.',429);
     credential=unwrap(await db.from('cg_credentials').select('*').eq('login_email',email).eq('token_hash',await hash(b.code.trim())).eq('role','instructor').is('revoked_at',null).maybeSingle());
@@ -57,16 +69,21 @@ export function makeHandler(db:any){return async(req:Request)=>{
      check(!config?.email_only,'Use your roster email as the access code for this class.',401);
     }
    }
-   const token=secret();unwrap(await db.from('cg_sessions').insert({token_hash:await hash(token),credential_id:credential.id,class_version:classVersion,expires_at:new Date(Date.now()+7*86400000).toISOString()}));
+   const token=secret();
+   if(credential.role==='student'){
+    check(b.termsAccepted===true&&b.termsVersion===TERMS_VERSION,'Review and accept the current participation terms before signing in.',400);
+    unwrap(await db.rpc('cg_open_student_session',{p_hash:await hash(token),p_credential:credential.id,p_class_version:classVersion,p_terms_version:TERMS_VERSION}));
+   }else unwrap(await db.from('cg_sessions').insert({token_hash:await hash(token),credential_id:credential.id,class_version:classVersion,expires_at:new Date(Date.now()+7*86400000).toISOString()}));
    await db.from('cg_sessions').delete().lt('expires_at',new Date().toISOString());
    return send({token,role:credential.role});
   }
   const token=req.headers.get('x-case-session');check(token&&/^[a-f0-9]{48}$/.test(token),'Please sign in again.',401);
-  const session=unwrap(await db.from('cg_sessions').select('credential_id,expires_at,class_version').eq('token_hash',await hash(token)).maybeSingle());check(session&&new Date(session.expires_at).getTime()>Date.now(),'Your session expired. Please sign in again.',401);
+  const session=unwrap(await db.from('cg_sessions').select('credential_id,expires_at,class_version,terms_version').eq('token_hash',await hash(token)).maybeSingle());check(session&&new Date(session.expires_at).getTime()>Date.now(),'Your session expired. Please sign in again.',401);
   const cred=unwrap(await db.from('cg_credentials').select('*').eq('id',session.credential_id).is('revoked_at',null).maybeSingle());check(cred,'This access has been revoked.',401);
   if(b.action==='logout'){unwrap(await db.from('cg_sessions').delete().eq('token_hash',await hash(token)));return send({ok:true});}
   const allowed=unwrap(await db.rpc('cg_rate_limit',{p_key:'session:'+session.credential_id,p_bucket:Math.floor(Date.now()/60000),p_limit:120}));check(allowed,'Please wait a minute before retrying.',429);
   if(cred.role==='student'){
+   check(session.terms_version===TERMS_VERSION,'Please sign in again to accept the participation terms for this session.',401);
    const learner=unwrap(await db.from('cg_learners').select('id,display_name,cohort_id').eq('id',cred.learner_id).single());
    const classAccess=unwrap(await db.from('cg_class_access').select('version,email_only').eq('cohort_id',learner.cohort_id).maybeSingle());
    if(classAccess?.email_only)check(session.class_version===classAccess.version,'Class access changed. Please sign in again.',401);
@@ -129,16 +146,17 @@ export function makeHandler(db:any){return async(req:Request)=>{
   if(b.action==='roster'||b.action==='export'){
    await cohort(b.cohortId);
    const ls=unwrap(await db.from('cg_learners').select('*').eq('cohort_id',b.cohortId).order('display_name'));const ids=ls.map((x:any)=>x.id);
+   const agreements:any[]=[];if(ids.length)for(let offset=0;;offset+=1000){const page=unwrap(await db.from('cg_login_agreements').select('*').in('learner_id',ids).order('accepted_at',{ascending:false}).order('id').range(offset,offset+999));agreements.push(...page);if(page.length<1000)break;}
    const as=ids.length?unwrap(await db.from('cg_attempts').select('*').in('learner_id',ids)):[];const aids=as.map((x:any)=>x.id);
    const reviews=aids.length?unwrap(await db.from('cg_reviews').select('*').in('attempt_id',aids)):[];
    // Paginate timing data. A cohort can readily exceed the API's default 1000-row limit.
    const ticks:any[]=[];if(aids.length){for(let offset=0;;offset+=1000){const page=unwrap(await db.from('cg_ticks').select('*').in('attempt_id',aids).order('attempt_id').order('bucket').range(offset,offset+999));ticks.push(...page);if(page.length<1000)break;}}
    const stats=new Map();for(const t of ticks){let s=stats.get(t.attempt_id)||{visible_ms:0,active_ms:0,stages:{}};s.visible_ms+=t.visible_ms;s.active_ms+=t.active_ms;const part=s.stages[t.stage]||{visible_ms:0,active_ms:0};part.visible_ms+=t.visible_ms;part.active_ms+=t.active_ms;s.stages[t.stage]=part;stats.set(t.attempt_id,s);}
-   const rows=ls.map((l:any)=>{const a=as.find((x:any)=>x.learner_id===l.id);return {...l,attempt:a||null,review:reviews.find((x:any)=>x.attempt_id===a?.id)||null,activity:stats.get(a?.id)||{visible_ms:0,active_ms:0,stages:{}}};});
+   const rows=ls.map((l:any)=>{const a=as.find((x:any)=>x.learner_id===l.id);return {...l,agreement:agreements.find((g:any)=>g.learner_id===l.id)||null,attempt:a||null,review:reviews.find((x:any)=>x.attempt_id===a?.id)||null,activity:stats.get(a?.id)||{visible_ms:0,active_ms:0,stages:{}}};});
    if(b.action==='export'){
     const revisions:any[]=[];const events:any[]=[];
     for(const table of ['cg_revisions','cg_events']){if(aids.length){for(let offset=0;;offset+=1000){const page=unwrap(await db.from(table).select('*').in('attempt_id',aids).order('id').range(offset,offset+999));(table==='cg_revisions'?revisions:events).push(...page);if(page.length<1000)break;}}}
-    return send({exported_at:new Date().toISOString(),lesson_version:LESSON_VERSION,rows,revisions,events});
+    return send({exported_at:new Date().toISOString(),lesson_version:LESSON_VERSION,rows,revisions,events,agreements});
    }
    return send({rows});
   }

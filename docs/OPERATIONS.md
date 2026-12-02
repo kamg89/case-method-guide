@@ -2,14 +2,14 @@
 
 ## Give students access
 
-1. Open the [instructor workspace](https://kamg89.github.io/case-method-guide/#instructor/login). Your registered instructor email and private admin code are in the local `.private/Instructor access.txt` file. Use both to sign in, or leave the email blank to keep using the code alone. Students use their roster email instead; your admin code is not in GitHub.
+1. Open the [instructor workspace](https://kamg89.github.io/case-method-guide/#instructor/login). Enter your registered instructor email, select **Continue**, and enter your password in the popup. Your email and password are in the local `.private/Instructor access.txt` file. The expandable **Use my private admin code instead** option retains your existing backup code. Neither password nor code is in GitHub.
 2. Create a cohort. A deadline is optional and informational.
 3. Expand **Roster email access** and select **Enable roster email access**. Students will use their roster email as their access code, without a password.
 4. Expand **Add students and manage access**. Import a CSV with the headers `student_id,display_name`, using each student's roster email as `student_id`. Emails are trimmed and lowercased. The import is transactional; invalid or duplicate rows reject the whole import. Import up to 200 rows at once, with a maximum of 500 students per cohort.
-5. Give students the [student address](https://kamg89.github.io/case-method-guide/#login) through your course communications. They enter only their own roster email. Unlisted emails cannot sign in. Email ownership is not verified, as selected by the instructor.
+5. Give students the [student address](https://kamg89.github.io/case-method-guide/#login) through your course communications. They enter their own roster email, read the participation terms, and check the agreement before selecting **Agree and sign in**. The checkbox starts unchecked each time. Unlisted emails cannot sign in. Email ownership is not verified, as selected by the instructor.
 6. Students complete all eight stages, reflection and AI disclosure. After submission, the student interface and API show completion without saved answers, confidence changes, scores or instructor reviews. General checklist, sample notes and debrief remain available. Students can download their own notes before submitting. Instructor review is optional for completion.
 
-The initial EMBA roster is stored only in the private local setup file and dedicated database, not in this repository. All 18 supplied email logins were checked without creating learner attempts. Email-only access permits impersonation before completion; the instructor explicitly selected this simpler access method after considering that limitation. Reopening a submission makes its saved responses available through that student's login again.
+The initial EMBA roster is stored only in the private local setup file and dedicated database, not in this repository. All 18 supplied email logins were checked before the honor-code release, without creating learner attempts. No honor-code acceptance was submitted on their behalf. Email-only access permits impersonation before completion; the instructor explicitly selected this simpler access method after considering that limitation. Reopening a submission makes its saved responses available through that student's login again.
 
 Example roster (synthetic):
 
@@ -29,7 +29,7 @@ Student view and unrestricted preview keep separate test answers and stage posit
 
 ## Preview the whole guide as admin
 
-Use the same private instructor code in `.private/Instructor access.txt`. Enter it at [instructor sign-in](https://kamg89.github.io/case-method-guide/#instructor/login), then select **Preview all pages**. There is one admin credential for both purposes.
+Sign in with your instructor email and password, or use the backup private code, then select **Preview all pages**. Both methods use the same instructor account and cohort ownership.
 
 The preview verifies instructor access through the server's existing instructor-only `cohorts` operation. A student credential, missing/expired session, or changed client-side role label cannot authorize it. The old public `#demo` address now displays sign-in, and all public demo links and the local demo API have been removed.
 
@@ -39,19 +39,23 @@ Students use their roster email as their access code and must satisfy the existi
 
 ## Review, export and reopen
 
+Each student record shows the latest honor-code acceptance date and terms version, including students who have signed in but not started. The public **Participation terms** link shows the terms. Acceptance is a personal commitment, not proof of identity or authorship. The server creates the session and acceptance receipt in one transaction; a failed acceptance cannot issue a student session. Sessions issued before the agreement was introduced must sign in again; saved work is preserved.
+
 The roster shows not started, in progress, completed, and reviewed states. Open a student record to see responses, initial/final choices, confidence, stage activity, checkpoint snapshots, feedback/reference activity, and AI disclosure. Instructor notes stay private.
 
-**Export CSV summary** provides completion, timing, choices, confidence and disclosure status. **Export full records** provides JSON with responses, snapshots, events, review notes and timing totals by stage. Both contain student information. Store them privately and keep them out of this repository. CSV text is escaped to limit spreadsheet formula injection.
+**Export CSV summary** provides completion, timing, choices, confidence, disclosure status, and the latest acceptance version/date. **Export full records** provides JSON with responses, snapshots, events, review notes, timing totals by stage, and all acceptance receipts. Both contain student information. Store them privately and keep them out of this repository. CSV text is escaped to limit spreadsheet formula injection.
 
 **Reopen submission** allows editing while retaining earlier checkpoint snapshots. A first judgment remains preserved after its initial checkpoint; later recommendation fields capture reconsideration. Students must submit again. Review flags reset when reopened.
 
 ## Access recovery and sessions
 
-The private instructor code and internal individual credentials contain 192 bits of randomness and are stored as SHA-256 hashes. There is no student password. Sessions expire after seven days. The browser stores session tokens in session storage; credentials and emails are never put in URLs.
+The private instructor code and internal individual credentials contain 192 bits of randomness and are stored as SHA-256 hashes. The instructor password uses a random salt and PBKDF2-SHA256 with 600,000 iterations; plaintext is not stored in the database. There is no student password. Sessions expire after seven days. The browser stores session tokens in session storage; credentials and emails are never put in URLs.
 
-Login limits allow 120 attempts per network IP and 15 per normalized email per ten-minute bucket. Generic errors do not distinguish an unlisted email from revoked or ambiguous access. Limits support a class using one campus network.
+Login limits allow 120 requests per network IP per ten-minute bucket, 15 student/backup-code exchanges per normalized email, and five password attempts per instructor email. Generic errors do not distinguish an unlisted email from revoked or ambiguous access. Limits support a class using one campus network.
 
 Enabling email access creates a cohort-specific version marker; earlier sessions are invalidated on their next authenticated request, including a login that raced with activation. This does not alter the instructor credential or any other cohort. To restore a revoked student's access, open their record and select **Restore student access**. **Revoke access** blocks new logins and existing sessions without deleting work.
+
+If the instructor password needs replacement, an authorized database administrator must hash it with `passwordHash` from `supabase/functions/case-guide/password.ts` and update only `password_hash` on the existing instructor row, then revoke sessions for that exact row. Keep the registered email, credential ID and backup code unchanged. Never put a plaintext password or its hash in a public migration.
 
 If the instructor code is lost, use the private local copy first. If it must be replaced, an authorized database administrator must generate a new random code and update the hash on the **existing instructor credential row**. Preserve its ID because cohorts belong to that row. Revoke/delete sessions for that exact credential. Do not create an unrelated instructor row or run a bulk update. Share the new code privately. Never save plaintext credentials in SQL migration files, GitHub issues, Actions variables, or public logs.
 
@@ -79,7 +83,7 @@ The database keeps one record per attempt and 15-second wall-clock bucket, takin
 
 ## Deletion and retention
 
-Records remain until the instructor deletes the cohort. Export records you need first. In **Cohort settings**, deletion requires the exact cohort name. The backend verifies instructor ownership and deletes that specific cohort ID; foreign keys remove only its roster, student credentials/sessions, attempts, revisions, events, timing and reviews. Other cohorts and instructor credentials remain. There is no in-app undo. Local drafts and previously downloaded exports are separate copies and must be handled separately.
+Records remain until the instructor deletes the cohort. Export records you need first. In **Cohort settings**, deletion requires the exact cohort name. The backend verifies instructor ownership and deletes that specific cohort ID; foreign keys remove only its roster, student credentials/sessions, attempts, revisions, events, timing, reviews, and acceptance receipts. Other cohorts and instructor credentials remain. There is no in-app undo. Local drafts and previously downloaded exports are separate copies and must be handled separately.
 
 Provider operational logs follow the providers' policies. The application does not collect webcam recordings, browsing history, raw keystrokes or IP addresses as student records. The login limiter stores a hash derived from the request IP; provider infrastructure may log IPs.
 
@@ -96,7 +100,7 @@ Provider operational logs follow the providers' policies. The application does n
 
 This is a separate database and service role from every other app. No existing course files or other projects' tables were used. The original migration creates only explicitly named `cg_` objects; its grants/revokes target those objects. It contains no schema drop, truncate, reset, wildcard table mutation, or organization-level operation.
 
-All eleven application tables have RLS enabled, with no browser access policies and no grants to `anon` or `authenticated`. Supabase's informational **RLS Enabled No Policy** notice is intentional: only the authenticated Edge Function uses the server-only service role. Every student operation derives the learner/attempt from its session, and every instructor operation checks cohort ownership. No client-supplied learner ID determines student data access. Privileged functions are inaccessible to browser roles. Inputs are validated, saves use atomic revision checks, and duplicate event IDs are ignored.
+All twelve application tables have RLS enabled, with no browser access policies and no grants to `anon` or `authenticated`. Supabase's informational **RLS Enabled No Policy** notice is intentional: only the authenticated Edge Function uses the server-only service role. Every student operation derives the learner/attempt from its session, and every instructor operation checks cohort ownership. No client-supplied learner ID determines student data access. Privileged functions are inaccessible to browser roles. Inputs are validated, saves use atomic revision checks, and duplicate event IDs are ignored.
 
 The Edge Function checks `SUPABASE_URL` against the dedicated project before creating a database client. Accidentally deploying it to another project fails closed. `scripts/deploy-backend.mjs` also checks the pinned project and refuses conflicting environment or CLI-link targets. It accepts no arbitrary arguments and can only deploy the `case-guide` function. It cannot reset a database or pause/delete a project.
 
@@ -105,7 +109,7 @@ node scripts/deploy-backend.mjs --check
 node scripts/deploy-backend.mjs
 ```
 
-Supabase CLI authentication is required. Custom code/session authentication is why Supabase JWT verification is disabled for this one function. This does not make application operations anonymous; only `health`, credential exchange through `login` / `emailLogin` / `instructorLogin`, and CORS preflight are public.
+Supabase CLI authentication is required. Custom code/session authentication is why Supabase JWT verification is disabled for this one function. This does not make application operations anonymous; only `health`, email routing through `beginLogin`, credential exchange through `login` / `emailLogin` / `instructorLogin` / `adminPasswordLogin`, and CORS preflight are public. `beginLogin` returns only an instructor/student routing hint and does not establish a session or expose roster records.
 
 For future SQL changes: inspect the project name and reference, review a new additive migration, test against local PGlite or a disposable database, and apply it only to `apyakpyzoealaxbvhqnn`. Do not use `supabase db reset`, an unverified `--linked` target, or credentials from another app. Do not reapply the already-installed initial migration. Schema migrations are not run by GitHub Actions. Existing migrations are immutable.
 
@@ -134,3 +138,7 @@ Students can print their own practice responses or download them as plain text f
 The access migrations add only `cg_class_access`, `cg_sessions.class_version`, an index on `cg_learners.external_id`, and an explicit per-cohort `email_only` setting. They do not modify existing responses or other apps. Their filenames match the recorded hosted versions. `cg_class_access` has RLS and no browser grants. Its legacy password-hash field is nullable, unused by email access, and cleared when email access is enabled; class configuration is excluded from exports.
 
 The instructor-email migration adds a nullable `login_email` to the existing protected credentials table, constrains it to instructor rows, and adds a unique index. It creates no new table or browser grant. The private email mapping is provisioned separately on the existing instructor credential ID; the credential hash, existing sessions, and cohort ownership stay intact. Instructor email login always requires the matching private code. A roster email alone cannot grant an instructor role.
+
+## Updating participation terms
+
+The published text and version live in `shared/login-terms.ts`. Treat published versions as immutable. For a substantive revision, preserve the previous text in an archive and publish a new version. The server requires explicit acceptance of the current version; existing student sessions must sign in again. Receipt dates are generated by the database, and logout does not erase them. Retention and cohort deletion apply to receipts as well as exercise records.
