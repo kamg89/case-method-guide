@@ -1,0 +1,52 @@
+{
+  "title": "Sample case preparation notes",
+  "case": "Warby Parker: The next dollar of growth | March 1, 2024",
+  "intro": "An example of notes to speak from in class. This is one defensible position, not an answer key. Prepare your own notes for each assigned case.",
+  "sections": [
+    {
+      "title": "1  Main question",
+      "notes": [
+        "Where should Dave Gilboa put the next investment to grow profitably: selected stores, digital improvements, or a staged test?",
+        "The proposals compete for capital and management attention."
+      ]
+    },
+    {
+      "title": "2  Evidence I would mark",
+      "notes": [
+        "Revenue growth = (669.8 - 598.1) / 598.1 x 100 = 12.0%. Store-count growth = (237 - 200) / 200 x 100 = 18.5%. Exhibit 1. These totals do not measure the return on another store.",
+        "Gross margin fell from 57.0% to 54.5%; the net loss narrowed to $63.2m. Exhibit 1. These figures do not establish which next investment would be profitable.",
+        "194 stores offered eye exams. Exhibit 2. Physical service matters to the offer, but this does not establish unmet demand in a new market."
+      ]
+    },
+    {
+      "title": "3  Compare the options on customer access",
+      "notes": [
+        "Stores add local fitting and exams, with continuing premises and staffing costs.",
+        "Digital improvements could make existing services easier to find and use, but may not solve a lack of nearby physical service.",
+        "Staged investment could reveal which access barrier matters. Its value depends on timely learning; worthwhile opportunities may pass while we wait."
+      ]
+    },
+    {
+      "title": "4  My position, course idea, and trade-off",
+      "notes": [
+        "Prioritize selective stores where evidence supports enough additional demand to cover full costs. My key assumption is that local service access limits purchases.",
+        "Resource-based view: fitting expertise and coordination across channels may create value. The case does not show that rivals cannot match them.",
+        "I would postpone wider digital improvements. That opportunity cost is justified only if local access is the more important customer barrier."
+      ]
+    },
+    {
+      "title": "5  Strongest objection and what would change my view",
+      "notes": [
+        "New stores may shift existing purchases between channels. Before committing, compare expected new demand and full costs with a digital alternative. I would switch priorities if digital improvements could serve the same unmet need at lower cost."
+      ]
+    },
+    {
+      "title": "6  What I would say and ask",
+      "notes": [
+        "Opening: I favor selective stores because fitting and exams support the customer offer. Exhibit 2 supports that service role, but my recommendation depends on evidence of unmet local demand.",
+        "Question: What would show that customers need a new location rather than an easier way to use existing services?"
+      ]
+    }
+  ],
+  "footer": "Original teaching example using this guide's case and exhibits. Bring your own handwritten or printed notes and the printed assigned case. Other recommendations can be defensible."
+}

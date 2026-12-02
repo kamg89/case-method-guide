@@ -34,3 +34,8 @@ The customer value/capabilities/economics comparison framework is an original te
 ## Printable preparation checklist
 
 The one-page student handout uses original wording based on the exercise and broad guidance in Ellet's chapters 3 and 7, especially purposeful reading and analysis on pages 23-28, preparation and study groups on page 97, constructive participation on pages 98-99, and brief in-class notes followed by reflection on page 109. The source book is private and is not included in the repository or PDF. The handout includes a short source credit and is labeled as an independent publication.
+
+
+## Sample preparation notes
+
+The completed sample uses the guide's original Warby Parker case and exhibits. Its calculations use the same reported figures documented above. The selective-store recommendation, comparisons, assumptions, objection and discussion question are authored examples, not company statements or an official answer. The sample appears with the completion materials and asks students to prepare their own notes.

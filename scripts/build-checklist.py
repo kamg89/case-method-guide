@@ -86,44 +86,54 @@ canvas.showPage()
 canvas.save()
 print(f'Created {OUTPUT.relative_to(ROOT)}; 1 page; body 11.5 pt; bottom clearance {last_y - footer_top:.1f} pt.')
 
-# A reusable writing sheet: the checklist explains the process; this sheet holds
-# the student's own preparation. It contains no model answers or learner data.
-notes_output = ROOT / 'public/downloads/case-preparation-notes.pdf'
+# An authored example, separate from each student's private practice notes.
+SAMPLE = json.loads((ROOT / 'src/sample-notes.json').read_text())
+notes_output = ROOT / 'public/downloads/sample-case-preparation-notes.pdf'
+notes_style = ParagraphStyle('sample', parent=styles['body'], fontSize=11, leading=14)
+notes_blocks = []
+for section in SAMPLE['sections']:
+    notes_blocks.append(('section', section['title'], 23))
+    for text in section['notes']:
+        paragraph = Paragraph(escape(text), notes_style)
+        _, height = paragraph.wrap(WIDTH - 2 * MARGIN - 12, HEIGHT)
+        notes_blocks.append(('item', paragraph, height + 4))
+intro = Paragraph(escape(SAMPLE['intro']), styles['subtitle'])
+_, intro_height = intro.wrap(WIDTH - 2 * MARGIN, HEIGHT)
+notes_footer = Paragraph(escape(SAMPLE['footer']), styles['footer'])
+_, notes_footer_height = notes_footer.wrap(WIDTH - 2 * MARGIN, HEIGHT)
+notes_start_y = HEIGHT - MARGIN - 61 - intro_height
+notes_last_y = notes_start_y - sum(b[2] for b in notes_blocks)
+notes_footer_top = MARGIN + notes_footer_height
+if notes_last_y < notes_footer_top + 15:
+    raise ValueError(f'Sample notes exceed one page: content ends at {notes_last_y:.1f}; footer needs {notes_footer_top + 15:.1f}. Shorten the copy.')
 notes = Canvas(str(notes_output), pagesize=(WIDTH, HEIGHT), pageCompression=1, invariant=1)
-notes.setTitle('My case preparation notes')
+notes.setTitle(SAMPLE['title'])
 notes.setAuthor('Kamyar Goudarzi')
+notes.setSubject('An original worked example of student preparation notes, not an answer key')
 notes.setFillColor(ACCENT)
 notes.setFont('Helvetica-Bold', 23)
-notes.drawString(MARGIN, HEIGHT - MARGIN - 20, 'My case preparation notes')
-intro = Paragraph('Prepare before class. Bring the printed case and your own handwritten or printed notes. Use another page if you need more room.', styles['subtitle'])
-_, h = intro.wrap(WIDTH - 2 * MARGIN, HEIGHT)
-intro.drawOn(notes, MARGIN, HEIGHT - MARGIN - 34 - h)
+notes.drawString(MARGIN, HEIGHT - MARGIN - 20, SAMPLE['title'])
 notes.setFillColor(INK)
 notes.setFont('Helvetica', 10.5)
-notes.drawString(MARGIN, 660, 'Case: ____________________________________  Name / date: __________________')
-sections = [
- ('1  Main question', 'Who must act, what is the choice, and what should it achieve?'),
- ('2  Evidence and calculations', 'Include page or exhibit references. Separate facts from assumptions and note limits.'),
- ('3  Options and course ideas', 'Compare alternatives on the same basis. Use a relevant concept you already know.'),
- ('4  Recommendation and trade-off', 'What do you recommend, why, and what benefit are you giving up?'),
- ('5  Objection and uncertainty', 'What is the strongest objection? What evidence would change your mind?'),
- ('6  Opening and discussion question', 'Lead with your position and evidence. What useful question will you ask?'),
-]
-y = 629
-for title, hint in sections:
- notes.setFillColor(ACCENT)
- notes.setFont('Helvetica-Bold', 12)
- notes.drawString(MARGIN, y, title)
- notes.setFillColor(MUTED)
- notes.setFont('Helvetica', 10)
- notes.drawString(MARGIN, y - 16, hint)
- notes.setStrokeColor(RULE)
- notes.setLineWidth(0.5)
- for offset in [36, 54]: notes.line(MARGIN, y-offset, WIDTH-MARGIN, y-offset)
- y -= 91
-notes.setFillColor(MUTED)
-notes.setFont('Helvetica', 9)
-notes.drawString(MARGIN, 43, 'Prepare independently first. Compare reasoning with teammates before class when allowed.')
+notes.drawString(MARGIN, HEIGHT - MARGIN - 39, SAMPLE['case'])
+intro.drawOn(notes, MARGIN, HEIGHT - MARGIN - 48 - intro_height)
+y = notes_start_y
+for kind, value, height in notes_blocks:
+    if kind == 'section':
+        y -= 16
+        notes.setFillColor(ACCENT)
+        notes.setFont('Helvetica-Bold', 11.5)
+        notes.drawString(MARGIN, y, value)
+        y -= 7
+    else:
+        notes.setFillColor(MUTED)
+        notes.circle(MARGIN + 3, y - 6, 1.4, stroke=0, fill=1)
+        value.drawOn(notes, MARGIN + 12, y - (height - 4))
+        y -= height
+notes.setStrokeColor(RULE)
+notes.setLineWidth(0.6)
+notes.line(MARGIN, notes_footer_top + 8, WIDTH - MARGIN, notes_footer_top + 8)
+notes_footer.drawOn(notes, MARGIN, MARGIN)
 notes.showPage()
 notes.save()
-print(f'Created {notes_output.relative_to(ROOT)}; 1 page; six writing sections.')
+print(f'Created {notes_output.relative_to(ROOT)}; 1 page; body 11 pt; bottom clearance {notes_last_y - notes_footer_top:.1f} pt.')

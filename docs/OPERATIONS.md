@@ -106,7 +106,7 @@ For support, check Edge Function logs, migration history and the project's secur
 
 ## Updating the printable checklist
 
-Edit `src/checklist.json`, which also supplies the checklist in the downloadable learning summary. Run `python3 scripts/build-checklist.py` with ReportLab installed to regenerate `public/downloads/case-preparation-checklist.pdf` and the separate blank `public/downloads/case-preparation-notes.pdf`. The script refuses to create content that exceeds one page, preserves 11.5 pt body text, and uses deterministic PDF metadata. Commit the source and PDF together. Normal app builds use the committed PDF and need no Python packages.
+Edit `src/checklist.json`, which also supplies the checklist in the downloadable learning summary. Run `python3 scripts/build-checklist.py` with ReportLab installed to regenerate `public/downloads/case-preparation-checklist.pdf` and the worked example `public/downloads/sample-case-preparation-notes.pdf`. Edit `src/sample-notes.json` for the example. The script refuses to create content that exceeds one page, preserves 11.5 pt body text for the checklist and 11 pt for the sample, and uses deterministic PDF metadata. Commit the source and PDF together. Normal app builds use the committed PDF and need no Python packages.
 
 After editing, confirm that the PDF has one page and render it for visual inspection. Check that the completion screen's download and open-to-print links resolve under the GitHub Pages base path. The PDF contains no student information and is public. Students choose Print from their PDF viewer; the app does not open a print dialog automatically or require proof of printing.
 
