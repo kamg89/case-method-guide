@@ -23,13 +23,18 @@ export function makeHandler(db:any){return async(req:Request)=>{
   while(true){const {value,done}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>100000){await reader.cancel();throw new HttpError(413,'Request is too large.');}body+=decoder.decode(value,{stream:true});}body+=decoder.decode();
   let b:any;try{b=JSON.parse(body);}catch{throw new HttpError(400,'Invalid request.');}check(b&&typeof b==='object'&&!Array.isArray(b),'Invalid request.');
   if(b.action==='health')return send({ok:true,version:LESSON_VERSION});
-  if(b.action==='login'||b.action==='emailLogin'){
+  if(b.action==='login'||b.action==='emailLogin'||b.action==='instructorLogin'){
    const ip=(req.headers.get('x-forwarded-for')||'unknown').split(',')[0].trim();
    const bucket=Math.floor(Date.now()/600000);
    // Allow a whole class behind one campus IP; also limit each email separately.
    const allowed=unwrap(await db.rpc('cg_rate_limit',{p_key:await hash('login:'+ip),p_bucket:bucket,p_limit:120}));check(allowed,'Too many attempts. Wait ten minutes before trying again.',429);
    let credential:any;let classVersion:string|null=null;
-   if(b.action==='emailLogin'){
+   if(b.action==='instructorLogin'){
+    const email=normalizeEmail(b.email);check(validEmail(email)&&text(b.code,80),'Enter your instructor email and private admin code.');
+    const emailAllowed=unwrap(await db.rpc('cg_rate_limit',{p_key:await hash('instructor-email:'+email),p_bucket:bucket,p_limit:15}));check(emailAllowed,'Too many attempts. Wait ten minutes before trying again.',429);
+    credential=unwrap(await db.from('cg_credentials').select('*').eq('login_email',email).eq('token_hash',await hash(b.code.trim())).eq('role','instructor').is('revoked_at',null).maybeSingle());
+    check(credential,'The instructor email or admin code is not valid.',401);
+   }else if(b.action==='emailLogin'){
     const email=normalizeEmail(b.email);check(validEmail(email),'Enter your email from the class roster.');
     const emailAllowed=unwrap(await db.rpc('cg_rate_limit',{p_key:await hash('class-email:'+email),p_bucket:bucket,p_limit:15}));check(emailAllowed,'Too many attempts for this email. Wait ten minutes before trying again.',429);
     const learners=unwrap(await db.from('cg_learners').select('id,cohort_id').eq('external_id',email).limit(10));

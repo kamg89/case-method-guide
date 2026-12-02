@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest';
-import {readyToSubmit,validateStage,validAnswers,required,checks,feedbackFor,LESSON_VERSION,type Answers} from '../shared/lesson';
+import {readyToSubmit,validateStage,validAnswers,checks,feedbackFor,LESSON_VERSION} from '../shared/lesson';
 import {csv,parseCsv} from '../src/api';
-export function fullAnswers():Answers {const a:Answers={};for(const fields of Object.values(required))for(const [k,n] of Object.entries(fields))a[k]='A reason grounded in the case evidence. '.repeat(Math.ceil(n/35));return {...a,orientation:'investigate',privacy:'yes',initial:'stores',initialConfidence:'3',scenario:'decision',e1:'fact',e2:'interpretation',e3:'assumption',e4:'fact',e5:'interpretation',e6:'assumption',revenueGrowth:'12',storeGrowth:'18.5',evidenceRef:'Exhibit 1',recommendation:'stores',finalChoice:'staged',finalConfidence:'4',discussionMove:'assumption',transfer:'separate',aiUse:'none',debriefRead:'yes',notesReady:'yes'};}
+import {fullAnswers} from './fixtures';
 describe('completion contract',()=>{
  it('requires every stage and meaningful fields',()=>{const a=fullAnswers();expect(readyToSubmit(a,[0,1,2,3,4,5,6,7])).toBe(true);expect(readyToSubmit(a,[0,1,2,3,4,5,6])).toBe(false);expect(validateStage(7,{...a,reflection:'ok'})).toContain('reflection');});
  it('requires an AI description only when assistance was used',()=>{const a=fullAnswers();expect(validateStage(7,{...a,aiUse:'used'})).toContain('aiDetails');expect(validateStage(7,{...a,aiUse:'used',aiDetails:'Used a language model to critique my reasoning; checked every figure against Exhibit 1.'})).toEqual([]);});

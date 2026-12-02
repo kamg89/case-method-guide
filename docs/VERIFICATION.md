@@ -127,3 +127,14 @@ The browser check verified that one email field opens an unfinished exercise and
 Added persistent Back, case-reference and Sign out controls, plus one overall progress bar. It counts all 29 current lesson and feedback pages (75 for preserved version 3 attempts) and shows full progress only after acknowledged completion. Back follows the preceding page, including across stage boundaries and through feedback. Required checkpoints and completed-response privacy remain unchanged.
 
 All 48 automated tests and the production build pass. Browser checks verified backward movement across stages, feedback ordering, instructor sign-out, a student draft saved before leaving a stage, and immediate sign-out after typing followed by successful response recovery on login. The top controls and progress bar fit a 390 px viewport without horizontal overflow. The changes require no database migration or backend deployment.
+
+
+## Student view and instructor email, December 2, 2026
+
+Instructor sign-in now accepts a registered email with the existing private code. Code-only login remains available. The additive migration preserves the existing instructor credential ID and cohort ownership; instructor email lookup requires both the email and matching code and rejects revoked credentials. The private email mapping is absent from the public repository. The security advisor reports no warning-level issues.
+
+Student view uses the same lesson pages and response rules as students, with isolated test answers and no learner API or local draft writes. Admin preview retains optional questions and unrestricted navigation. Browser checks verified required-response gates, stage unlocking, and separate stage/answer state when switching modes. Test completion is explicitly labeled and does not claim a recorded student submission.
+
+The test suite passes 42 distinct tests. Shared fixtures were moved out of test files to prevent duplicate test registration; earlier reported totals included repeated tests. Added checks cover admin email credentials, revocation, role and uniqueness constraints, student-view checkpoint requirements, first-position preservation, disclosure, and completion redaction. Production build passes.
+
+Live API regression checks also passed for student login, saving, completion redaction, exports, reopening, and revocation; their synthetic cohort was deleted. Student-view mobile review at 390 px found no horizontal overflow.

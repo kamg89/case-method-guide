@@ -3,7 +3,7 @@ import {api} from './api';
 import {Button} from './components';
 import {PreviewLesson} from './Lesson';
 
-export default function InstructorPreview(){
+export default function InstructorPreview({studentView=false}:{studentView?:boolean}){
  const [state,setState]=useState<'checking'|'allowed'|'denied'>('checking');
  const [error,setError]=useState('');
  const [verified,setVerified]=useState(false);
@@ -30,9 +30,9 @@ export default function InstructorPreview(){
   document.addEventListener('visibilitychange',onVisibility);
   return()=>document.removeEventListener('visibilitychange',onVisibility);
  },[]);
- return <>{verified&&<div hidden={state!=='allowed'}><PreviewLesson/></div>}{state!=='allowed'&&<main className="narrow loading"><h1>Admin preview</h1>
+ return <>{verified&&<div hidden={state!=='allowed'}><PreviewLesson studentView={studentView}/></div>}{state!=='allowed'&&<main className="narrow loading"><h1>{studentView?'Student view':'Admin preview'}</h1>
   {state==='checking'?<p role="status">Checking your admin access…</p>:<>
-   <p>Sign in with your private admin code to preview every page without answering questions.</p>
+   <p>Sign in with your private admin code to open the student view or preview all pages.</p>
    <p className="error" role="alert">{error}</p>
    <div className="actions"><a className="button" href="#instructor/login">Sign in</a><Button secondary onClick={()=>setRetry(n=>n+1)}>Retry</Button></div>
   </>}

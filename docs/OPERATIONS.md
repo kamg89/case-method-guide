@@ -2,7 +2,7 @@
 
 ## Give students access
 
-1. Open the [instructor workspace](https://kamg89.github.io/case-method-guide/#instructor/login). Your private admin code is in the local `.private/Instructor access.txt` file. Students use their roster email instead; your admin code is not in GitHub.
+1. Open the [instructor workspace](https://kamg89.github.io/case-method-guide/#instructor/login). Your registered instructor email and private admin code are in the local `.private/Instructor access.txt` file. Use both to sign in, or leave the email blank to keep using the code alone. Students use their roster email instead; your admin code is not in GitHub.
 2. Create a cohort. A deadline is optional and informational.
 3. Expand **Roster email access** and select **Enable roster email access**. Students will use their roster email as their access code, without a password.
 4. Expand **Add students and manage access**. Import a CSV with the headers `student_id,display_name`, using each student's roster email as `student_id`. Emails are trimmed and lowercased. The import is transactional; invalid or duplicate rows reject the whole import. Import up to 200 rows at once, with a maximum of 500 students per cohort.
@@ -20,6 +20,12 @@ student.two@example.test,Sample Student Two
 ```
 
 Keep each email in only one enabled cohort. If an email has active access in multiple enabled cohorts, sign-in rejects the ambiguous match. Revoke its access in the older cohort before reusing it. Individual-code access remains supported by the API for legacy cohorts without email access; it is not offered on the current student login page. Enabling email access blocks old individual codes for that cohort.
+
+## Switch to student view
+
+After instructor sign-in, select **Switch to student view**. This displays the student lesson with required responses, stage restrictions, feedback, Back, progress, and completion. It is a private test: answers stay in memory and create no roster entry, response, completion record, or activity event. The small admin banner lets you switch back to unrestricted preview or return to the instructor workspace. Students never see that banner.
+
+Student view and unrestricted preview keep separate test answers and stage positions while switching between them. Switching returns to the first page of that mode's current stage. Reloading, signing out, or leaving for the dashboard clears the test. To test again from the beginning, reload. It does not simulate a student's network saves or cross-device resume.
 
 ## Preview the whole guide as admin
 
@@ -99,7 +105,7 @@ node scripts/deploy-backend.mjs --check
 node scripts/deploy-backend.mjs
 ```
 
-Supabase CLI authentication is required. Custom code/session authentication is why Supabase JWT verification is disabled for this one function. This does not make application operations anonymous; only `health`, credential exchange through `login` / `emailLogin`, and CORS preflight are public.
+Supabase CLI authentication is required. Custom code/session authentication is why Supabase JWT verification is disabled for this one function. This does not make application operations anonymous; only `health`, credential exchange through `login` / `emailLogin` / `instructorLogin`, and CORS preflight are public.
 
 For future SQL changes: inspect the project name and reference, review a new additive migration, test against local PGlite or a disposable database, and apply it only to `apyakpyzoealaxbvhqnn`. Do not use `supabase db reset`, an unverified `--linked` target, or credentials from another app. Do not reapply the already-installed initial migration. Schema migrations are not run by GitHub Actions. Existing migrations are immutable.
 
@@ -126,3 +132,5 @@ After editing, confirm that the PDF has one page and render it for visual inspec
 Students can print their own practice responses or download them as plain text from the notes review page before submission. The print window supports the browser’s Save as PDF option. Those notes are private student content; they are never written into public app assets.
 
 The access migrations add only `cg_class_access`, `cg_sessions.class_version`, an index on `cg_learners.external_id`, and an explicit per-cohort `email_only` setting. They do not modify existing responses or other apps. Their filenames match the recorded hosted versions. `cg_class_access` has RLS and no browser grants. Its legacy password-hash field is nullable, unused by email access, and cleared when email access is enabled; class configuration is excluded from exports.
+
+The instructor-email migration adds a nullable `login_email` to the existing protected credentials table, constrains it to instructor rows, and adds a unique index. It creates no new table or browser grant. The private email mapping is provisioned separately on the existing instructor credential ID; the credential hash, existing sessions, and cohort ownership stay intact. Instructor email login always requires the matching private code. A roster email alone cannot grant an instructor role.

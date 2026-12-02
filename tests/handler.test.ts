@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {makeHandler,hash} from '../supabase/functions/case-guide/handler';
 import {lessonFor} from '../shared/versions';
 import {LESSON_VERSION} from '../shared/lesson';
-import {fullAnswers} from './lesson.test';
+import {fullAnswers} from './fixtures';
 // A Postgres-backed adapter for the query subset used by the Edge Function.
 // The production smoke test separately verifies actual Supabase/PostgREST behavior.
 let pg:PGlite,handler:(r:Request)=>Promise<Response>,teacher:string,student:string,secondTeacher:string,cohort:string,learner:string;
@@ -36,7 +36,7 @@ class Query{
  if(this.op!=='select')sql+=' returning '+this.fields;const r=await pg.query<any>(sql,args);if(this.options.count)return{data:null,count:r.rows[0].count,error:null};if(this.singleMode&&!r.rows.length&&!this.optional)return{data:null,error:{message:'not found'}};return{data:this.singleMode?r.rows[0]||null:r.rows,error:null};}catch(e:any){return{data:null,error:{message:e.message,code:e.code}};}}
 }
 async function call(action:string,data:any={},token=''){const r=await handler(new Request('https://test/functions/v1/case-guide',{method:'POST',headers:{'Content-Type':'application/json','x-case-session':token,origin:'http://127.0.0.1:4173'},body:JSON.stringify({action,...(action==='save'?{lessonVersion:LESSON_VERSION}:{}),...data})}));return{status:r.status,body:await r.json()};}
-beforeAll(async()=>{pg=new PGlite();await pg.exec('create role anon;create role authenticated;create role service_role bypassrls;');await pg.exec(readFileSync('supabase/migrations/20261024213014_case_guide.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202211951_class_email_login.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202212706_email_only_access.sql','utf8'));const db={from:(t:string)=>new Query(t),rpc:async(name:string,args:any)=>{try{const vals=Object.values(args);const r=await pg.query<any>(`select ${name}(${Object.keys(args).map((k,i)=>`${k} => $${i+1}`).join(',')}) as data`,vals.map(v=>typeof v==='object'?JSON.stringify(v):v));return{data:r.rows[0].data,error:null};}catch(e:any){return{data:null,error:{message:e.message,code:e.code}};}}};handler=makeHandler(db);
+beforeAll(async()=>{pg=new PGlite();await pg.exec('create role anon;create role authenticated;create role service_role bypassrls;');await pg.exec(readFileSync('supabase/migrations/20261024213014_case_guide.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202211951_class_email_login.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202212706_email_only_access.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202222911_instructor_email_access.sql','utf8'));const db={from:(t:string)=>new Query(t),rpc:async(name:string,args:any)=>{try{const vals=Object.values(args);const r=await pg.query<any>(`select ${name}(${Object.keys(args).map((k,i)=>`${k} => $${i+1}`).join(',')}) as data`,vals.map(v=>typeof v==='object'?JSON.stringify(v):v));return{data:r.rows[0].data,error:null};}catch(e:any){return{data:null,error:{message:e.message,code:e.code}};}}};handler=makeHandler(db);
  for(const code of ['owner-test','owner-two'])await pg.query("insert into cg_credentials(role,token_hash) values('instructor',$1)",[await hash(code)]);
  teacher=(await call('login',{code:'owner-test'})).body.token;secondTeacher=(await call('login',{code:'owner-two'})).body.token;
  cohort=(await call('createCohort',{name:'Synthetic QA cohort'},teacher)).body.cohort.id;
@@ -122,4 +122,22 @@ it('uses roster emails alone, keeps records private after completion, and enforc
  expect((await call('login',{code:restored.body.code})).status).toBe(401);
  const fresh=(await call('emailLogin',{email:'learner.one@example.test'})).body.token;
  expect((await call('load',{},fresh)).body.attempt.completed_at).toBeTruthy();
+});
+
+it('requires the private instructor credential for email-based admin login',async()=>{
+ const code='synthetic-instructor-email-code';
+ const id=(await pg.query<any>("insert into cg_credentials(role,token_hash,login_email) values('instructor',$1,'teacher@example.test') returning id",[await hash(code)])).rows[0].id;
+ expect((await call('instructorLogin',{email:'teacher@example.test'})).status).toBe(400);
+ expect((await call('instructorLogin',{email:'teacher@example.test',code:'wrong'})).status).toBe(401);
+ expect((await call('instructorLogin',{email:'other@example.test',code})).status).toBe(401);
+ expect((await call('emailLogin',{email:'teacher@example.test'})).status).toBe(401);
+ const signed=await call('instructorLogin',{email:' TEACHER@EXAMPLE.TEST ',code});
+ expect(signed.status).toBe(200);expect(signed.body.role).toBe('instructor');
+ expect((await call('cohorts',{},signed.body.token)).status).toBe(200);
+ expect((await call('login',{code})).body.role).toBe('instructor');
+ await expect(pg.query("update cg_credentials set login_email='student@example.test' where learner_id=$1",[learner])).rejects.toThrow();
+ await expect(pg.query("insert into cg_credentials(role,token_hash,login_email) values('instructor','other-hash','teacher@example.test')")).rejects.toThrow();
+ await pg.query('update cg_credentials set revoked_at=now() where id=$1',[id]);
+ expect((await call('instructorLogin',{email:'teacher@example.test',code})).status).toBe(401);
+ expect((await call('cohorts',{},signed.body.token)).status).toBe(401);
 });
