@@ -110,3 +110,14 @@ The restored dedicated project reported `ACTIVE_HEALTHY`. Live API tests passed 
 
 
 The blank notes sheet was subsequently replaced at the owner's request with an original worked example for this case. Its six sections show a decision question, referenced evidence and calculations, a fair option comparison, a conditional recommendation with a course concept and trade-off, an objection, and an opening with a discussion question. It is explicitly an example of one defensible position. The sample was rendered and visually checked as one page at 11 pt body text. The completion links and instructions now point to the sample; the blank PDF was removed. All 43 existing tests and the production build passed.
+
+
+## Roster email access and completion privacy
+
+Students now use their normalized roster email as their access code, without a password. The instructor explicitly selected this method, accepting that it cannot establish email ownership before completion. The instructor's private admin credential remains separate. The supplied 18-person roster is private and is not part of GitHub or the public deployment. All 18 email logins were checked without starting their exercises.
+
+The server redacts all saved responses on submission and subsequent completed-attempt loads. Student calls cannot read revisions, instructor notes or exports. The client clears the answer draft after acknowledged completion or loading a completed attempt. The ending shows completion and general instructional materials. Personal notes can be printed or downloaded before submission.
+
+45 automated tests and the production build pass, including roster normalization, unlisted emails, instructor ownership, revoked access, session-version changes, legacy-code blocking for email-access cohorts, and complete-response redaction. The live API suite also passed these checks, preserved instructor access to original responses, and removed its synthetic cohort. Direct privilege checks confirmed browser roles cannot read the class-access configuration.
+
+The browser check verified that one email field opens an unfinished exercise and that a completed student sees completion and the two general handouts, with no submitted responses or personal summary. The email form fits a 390 px viewport without horizontal overflow. The current database security advisor reports no warning-level issues.

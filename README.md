@@ -11,9 +11,9 @@ A guide for MBA and EMBA students to prepare each assigned case before class thr
 
 The completion screen asks students to download and print a one-page [case preparation checklist](public/downloads/case-preparation-checklist.pdf). It covers reading, analysis, notes, preparation with teammates, and class discussion.
 
-The eight stages are divided into short pages. Responses save automatically. A roster-linked access code resumes work on another device. Required checkpoints, reflection, and AI disclosure determine completion; no automated grade or instructor approval is needed. AI assistance is allowed with disclosure.
+The eight stages are divided into short pages. Responses save automatically. Students use their roster email as their access code, with no password, and can resume unfinished work on another device. After submission, students see completion and general preparation materials, without saved answers or scores. Required checkpoints, reflection, and AI disclosure determine completion; no automated grade or instructor approval is needed. AI assistance is allowed with disclosure.
 
-The public repository contains code and original instructional material. Student records and credential hashes live in a separate Supabase project. Private access codes, exports, source attachments, and local configuration are excluded from the repository. The private admin preview keeps optional trial answers in memory and creates no student records.
+The public repository contains code and original instructional material. Student records and credential hashes live in a separate Supabase project. Roster emails, private instructor access codes, exports, source attachments, and local configuration are excluded from the repository. The private admin preview keeps optional trial answers in memory and creates no student records.
 
 ## Run locally
 

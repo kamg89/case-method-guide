@@ -2,9 +2,8 @@ import {useEffect,useRef,useState} from 'react';
 import {learningPages} from './LearningPages';
 import {legacyLearningPages} from './LearningPagesV3';
 import {lessonFor} from '../shared/versions';
-import {PrepNotes,printPrepNotes,prepNotesText} from './PrepNotes';
 import {choices,choiceLabel,responseLabels,type Answers} from '../shared/lesson';
-import {checklist,checklistPdfUrl} from './checklist';
+import {checklistPdfUrl} from './checklist';
 import {Button,CaseDialog,Field,Note,Options} from './components';
 import {download} from './api';
 import {useLearning} from './useLearning';
@@ -29,7 +28,6 @@ const [reference,setReference]=useState(false),[feedback,setFeedback]=useState(f
  async function review(){if(preview){if(current.feedback)setFeedback(true);else await next();return;}const missing=validateStage(s,a).filter(k=>current.fields.includes(k));setInvalid(missing);if(missing.length){setTimeout(()=>document.querySelector<HTMLElement>('[aria-invalid="true"], .invalid input')?.focus(),0);return;}if(await l.save()){if(current.feedback){setFeedback(true);l.event('feedback');window.scrollTo(0,0);}else await next();}}
  async function next(){if(preview){if(page<pages.length-1)goPage(page+1);else if(s<7)await l.navigate(s+1);else await l.save(false,true);return;}if(page<pages.length-1){if(await l.save())goPage(page+1);return;}const missing=validateStage(s,a);setInvalid(missing);if(missing.length){const target=pages.findIndex(p=>p.fields.some(k=>missing.includes(k)));if(target>=0)goPage(target);setInvalid(missing);return;}if(await l.save(true,s===7)){if(s<7)await l.navigate(s+1);else window.scrollTo(0,0);}}
  function openCase(){l.event('reference');setReference(true);}
- function personalSummary(){return `STUDENT CASE PREPARATION GUIDE · LEARNING SUMMARY\n\n${l.name}\nCompleted: ${l.attempt?.completed_at?new Date(l.attempt.completed_at).toLocaleString():''}\n\nInitial choice: ${choiceLabel(a.initial)}\nInitial reasoning: ${a.initialReason||a.decision||''}\n\nFinal choice: ${choiceLabel(a.finalChoice)}\nWhat changed or held up: ${a.revisionReason||a.objection||''}\n\nOpening contribution: ${a.opening}\n\nReflection: ${a.reflection}\nAI assistance: ${a.aiUse==='used'?a.aiDetails:'No AI assistance reported.'}\n\n${checklist}`;}
  if(!l.attempt)return <main className="narrow loading"><h1>Opening your exercise</h1><p role="status">{l.status}</p>
 
  {l.error&&<div role="alert" className="error">{l.error}</div>}<div className="actions"><Button onClick={()=>l.reload()}>Retry</Button><a href="#">Return to the start</a></div></main>;
@@ -47,21 +45,16 @@ const [reference,setReference]=useState(false),[feedback,setFeedback]=useState(f
  {l.conflict&&<section className="conflict" aria-label="Compare recovered work"><h2>Two versions of your work</h2><p>Your draft remains on this device. Compare it with the saved version before continuing.</p>{l.conflict.completed_at?<p>The server has a completed submission. Loading it will close this draft. Download your draft first if you want to keep it.</p>:Object.keys({...a,...l.conflict.responses}).filter(k=>a[k]!==l.conflict!.responses[k]).map(k=><fieldset key={k}><legend>{responseLabels[k]||k}</legend><label><input type="radio" name={`merge-${k}`} checked={merges[k]!=='saved'} onChange={()=>setMerges({...merges,[k]:'local'})}/> This device: {a[k]||'(empty)'}</label><label><input type="radio" name={`merge-${k}`} checked={merges[k]==='saved'} onChange={()=>setMerges({...merges,[k]:'saved'})}/> Saved: {l.conflict!.responses[k]||'(empty)'}</label></fieldset>)}<div className="actions"><Button secondary onClick={()=>download('recovered-draft.json',JSON.stringify(a,null,2),'application/json')}>Download this draft</Button><Button onClick={()=>{const merged={...l.conflict!.responses,...a};for(const k of Object.keys(merged))if(merges[k]==='saved')merged[k]=l.conflict!.responses[k]||'';void l.resolve(merged);}}>Use selected version</Button></div></section>}
  {l.attempt.completed_at?<section className="completion">
  <div className="completion-mark" aria-hidden="true">✓</div>
- <span className="eyebrow">Exercise complete</span>
+ <span className="eyebrow">Exercise complete</span><p role="status">{preview?'Preview of the completion screen.':'Your completion has been recorded.'} No score or submitted answers are shown here.</p>
  <h1 ref={heading} tabIndex={-1}>Bring your case and your preparation notes.</h1>
- <p className="lead">Before every case class, bring a printed copy of the assigned case and your own handwritten or printed preparation notes. Have them ready to refer to during discussion.</p><p>Your notes should contain your decision question, evidence with references, calculations, comparison of options, recommendation, and questions. The checklist helps you prepare; your own notes are the material you will use in class.</p><details className="completion-debrief"><summary>Review and print my practice notes</summary><PrepNotes answers={a}/><div className="actions"><Button onClick={()=>printPrepNotes(a,l.name)}>Print my practice notes</Button><Button secondary onClick={()=>download('case-preparation-notes.txt',prepNotesText(a,l.name))}>Download my practice notes</Button></div></details>
+ <p className="lead">Before every case class, bring a printed copy of the assigned case and your own handwritten or printed preparation notes. Have them ready to refer to during discussion.</p><p>Your notes should contain your decision question, evidence with references, calculations, comparison of options, recommendation, and questions. The checklist helps you prepare; your own notes are the material you will use in class.</p>
  <section className="completion-handout" aria-label="Printable case preparation checklist">
  <p>Print the checklist. The sample notes show one defensible argument and a format you can use. Prepare your own notes first, then compare reasoning with teammates when allowed. Keep your materials usable without a laptop; approved accessibility accommodations apply.</p>
  <div className="actions"><a className="button" href={checklistPdfUrl} download="case-preparation-checklist.pdf">Download the checklist (PDF)</a><a href={`${import.meta.env.BASE_URL}downloads/sample-case-preparation-notes.pdf`} download="sample-case-preparation-notes.pdf">Download sample preparation notes (PDF)</a></div>
  <p className="hint">Each handout is one page. Open the PDF and choose Print. Use Letter paper, or choose Fit for A4.</p>
  </section>
- <details className="completion-debrief"><summary>Review my learning summary</summary>
- <div className="decision-comparison"><div><small>Your initial position</small><h3>{choiceLabel(a.initial)}</h3><p>Confidence {a.initialConfidence} of 5</p></div><div><small>Your final position</small><h3>{choiceLabel(a.finalChoice)}</h3><p>Confidence {a.finalConfidence} of 5</p></div></div>
- <h2>What you will carry into your next case</h2><p className="student-quote">{a.reflection}</p>
- <Button secondary onClick={()=>download('case-practice-learning-summary.txt',personalSummary())}>Download my learning summary</Button>
- </details>
  <details className="completion-debrief"><summary>Read the debrief again</summary><Debrief/></details>
- <p className="hint">Your exercise is complete. Keep the practice notes as an example. Prepare a fresh set for each assigned case, and bring that case and those notes to class.</p>
+ <p className="hint">Your exercise is complete. Use the sample notes as an example. Prepare your own notes for each assigned case, and bring that case and those notes to class.</p>
  <a href="#">Return to the start</a></section>:<>
 
  <div className="stage-heading"><div className="eyebrow">{String(s+1).padStart(2,'0')} / 08 · {stages[s][2]} {stages[s][2]===1?'minute':'minutes'} suggested</div><h1 ref={heading} tabIndex={-1}>{feedback?(preview?'Feedback preview':'Review your reasoning'):current.title}</h1><p className="stage-subtitle">{stages[s][0]} · Page {page+1} of {pages.length}</p></div>

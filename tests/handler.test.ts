@@ -36,7 +36,7 @@ class Query{
  if(this.op!=='select')sql+=' returning '+this.fields;const r=await pg.query<any>(sql,args);if(this.options.count)return{data:null,count:r.rows[0].count,error:null};if(this.singleMode&&!r.rows.length&&!this.optional)return{data:null,error:{message:'not found'}};return{data:this.singleMode?r.rows[0]||null:r.rows,error:null};}catch(e:any){return{data:null,error:{message:e.message,code:e.code}};}}
 }
 async function call(action:string,data:any={},token=''){const r=await handler(new Request('https://test/functions/v1/case-guide',{method:'POST',headers:{'Content-Type':'application/json','x-case-session':token,origin:'http://127.0.0.1:4173'},body:JSON.stringify({action,...(action==='save'?{lessonVersion:LESSON_VERSION}:{}),...data})}));return{status:r.status,body:await r.json()};}
-beforeAll(async()=>{pg=new PGlite();await pg.exec('create role anon;create role authenticated;create role service_role bypassrls;');await pg.exec(readFileSync('supabase/migrations/20261024213014_case_guide.sql','utf8'));const db={from:(t:string)=>new Query(t),rpc:async(name:string,args:any)=>{try{const vals=Object.values(args);const r=await pg.query<any>(`select ${name}(${Object.keys(args).map((k,i)=>`${k} => $${i+1}`).join(',')}) as data`,vals.map(v=>typeof v==='object'?JSON.stringify(v):v));return{data:r.rows[0].data,error:null};}catch(e:any){return{data:null,error:{message:e.message,code:e.code}};}}};handler=makeHandler(db);
+beforeAll(async()=>{pg=new PGlite();await pg.exec('create role anon;create role authenticated;create role service_role bypassrls;');await pg.exec(readFileSync('supabase/migrations/20261024213014_case_guide.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202211951_class_email_login.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202212706_email_only_access.sql','utf8'));const db={from:(t:string)=>new Query(t),rpc:async(name:string,args:any)=>{try{const vals=Object.values(args);const r=await pg.query<any>(`select ${name}(${Object.keys(args).map((k,i)=>`${k} => $${i+1}`).join(',')}) as data`,vals.map(v=>typeof v==='object'?JSON.stringify(v):v));return{data:r.rows[0].data,error:null};}catch(e:any){return{data:null,error:{message:e.message,code:e.code}};}}};handler=makeHandler(db);
  for(const code of ['owner-test','owner-two'])await pg.query("insert into cg_credentials(role,token_hash) values('instructor',$1)",[await hash(code)]);
  teacher=(await call('login',{code:'owner-test'})).body.token;secondTeacher=(await call('login',{code:'owner-two'})).body.token;
  cohort=(await call('createCohort',{name:'Synthetic QA cohort'},teacher)).body.cohort.id;
@@ -87,4 +87,39 @@ it('resumes and completes a version 3 attempt with its original requirements',as
  }
  const complete=await call('save',{lessonVersion:undefined,revision:a.revision,responses,stage:7,submit:true},token);
  expect(complete.status).toBe(200);expect(complete.body.attempt.lesson_version).toBe('warby-2024-v3');expect(complete.body.attempt.completed_at).toBeTruthy();
+});
+
+it('uses roster emails alone, keeps records private after completion, and enforces revocation',async()=>{
+ const classCohort=(await call('createCohort',{name:'Synthetic email cohort'},teacher)).body.cohort.id;
+ expect((await call('enableEmailAccess',{cohortId:classCohort},secondTeacher)).status).toBe(404);
+ expect((await call('enableEmailAccess',{cohortId:classCohort},teacher)).status).toBe(200);
+ const imported=await call('importRoster',{cohortId:classCohort,rows:[{student_id:' Learner.One@example.test ',display_name:'Email One'},{student_id:'learner.two@example.test',display_name:'Email Two'}]},teacher);
+ expect(imported.status).toBe(200);expect(imported.body.codes).toEqual([]);
+ const settings=(await pg.query<any>('select * from cg_class_access where cohort_id=$1',[classCohort])).rows[0];
+ expect(settings.email_only).toBe(true);expect(settings.password_hash).toBeNull();
+ expect((await call('emailLogin',{email:'unknown@example.test'})).status).toBe(401);
+ const login=await call('emailLogin',{email:' LEARNER.ONE@EXAMPLE.TEST '});expect(login.status).toBe(200);expect(login.body.role).toBe('student');const t=login.body.token;
+ const second=(await call('emailLogin',{email:'learner.two@example.test'})).body.token;
+ expect((await call('enableEmailAccess',{cohortId:classCohort},t)).status).toBe(403);
+ let a=(await call('load',{},t)).body.attempt;const answers=fullAnswers();
+ for(let stage=0;stage<8;stage++){const r=await call('save',{revision:a.revision,responses:answers,stage,checkpoint:true,submit:stage===7},t);expect(r.status).toBe(200);a=r.body.attempt;}
+ expect(a.completed_at).toBeTruthy();expect(a.responses).toEqual({});
+ const resumed=(await call('emailLogin',{email:'learner.one@example.test'})).body.token;
+ expect((await call('load',{},resumed)).body.attempt.responses).toEqual({});
+ expect((await call('detail',{attemptId:a.id},resumed)).status).toBe(403);
+ expect((await call('load',{attemptId:a.id},second)).body.attempt.responses).toEqual({});
+ const exported=(await call('export',{cohortId:classCohort},teacher)).body;
+ expect(exported.rows.find((r:any)=>r.external_id==='learner.one@example.test').attempt.responses).toEqual(answers);
+ expect(JSON.stringify((await call('cohorts',{},teacher)).body)).not.toContain('password_hash');
+ expect((await call('enableEmailAccess',{cohortId:classCohort},teacher)).status).toBe(200);
+ expect((await call('load',{},resumed)).status).toBe(401);expect((await call('load',{},second)).status).toBe(401);
+ const replacement=(await call('emailLogin',{email:'learner.one@example.test'})).body.token;
+ const id=exported.rows.find((r:any)=>r.external_id==='learner.one@example.test').id;
+ expect((await call('revokeCode',{learnerId:id},teacher)).status).toBe(200);
+ expect((await call('load',{},replacement)).status).toBe(401);
+ expect((await call('emailLogin',{email:'learner.one@example.test'})).status).toBe(401);
+ const restored=await call('replaceCode',{learnerId:id},teacher);
+ expect((await call('login',{code:restored.body.code})).status).toBe(401);
+ const fresh=(await call('emailLogin',{email:'learner.one@example.test'})).body.token;
+ expect((await call('load',{},fresh)).body.attempt.completed_at).toBeTruthy();
 });

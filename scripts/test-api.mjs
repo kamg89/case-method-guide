@@ -9,8 +9,12 @@ let cohort;
 try{
  assert.equal((await call('cohorts')).status,401);
  cohort=(await call('createCohort',{name:`Synthetic deployment QA ${randomUUID().slice(0,8)}`},owner)).body.cohort;assert(cohort?.id);
- const r=await call('importRoster',{cohortId:cohort.id,rows:[{student_id:'QA-A',display_name:'Synthetic Learner A'},{student_id:'QA-B',display_name:'Synthetic Learner B'}]},owner);assert.equal(r.status,200);
- const t1=(await call('login',{code:r.body.codes[0].code})).body.token,t2=(await call('login',{code:r.body.codes[1].code})).body.token;
+ assert.equal((await call('enableEmailAccess',{cohortId:cohort.id},owner)).status,200);
+ const r=await call('importRoster',{cohortId:cohort.id,rows:[{student_id:'qa-a@example.test',display_name:'Synthetic Learner A'},{student_id:'qa-b@example.test',display_name:'Synthetic Learner B'}]},owner);assert.equal(r.status,200);
+ assert.deepEqual(r.body.codes,[]);
+ assert.equal((await call('emailLogin',{email:'unlisted@example.test'})).status,401);
+ const t1=(await call('emailLogin',{email:' QA-A@EXAMPLE.TEST '})).body.token,t2=(await call('emailLogin',{email:'qa-b@example.test'})).body.token;
+ assert(t1&&t2,'Email sign-in failed');
  assert.equal((await call('cohorts',{},t1)).status,403);
  let a=(await call('load',{},t1)).body.attempt;const b=(await call('load',{},t2)).body.attempt;assert.notEqual(a.id,b.id);
  const prose='I would compare incremental demand and full costs using Exhibit 1 and a matched-market test. The totals alone do not establish the return on a particular investment.';
@@ -20,12 +24,16 @@ try{
  assert.equal((await call('save',{revision:a.revision-1,responses,stage:7},t1)).status,409);
  const eventId=randomUUID();for(let i=0;i<2;i++)assert.equal((await call('event',{id:eventId,stage:7,kind:'feedback'},t1)).status,200);
  const bucket=Math.floor(Date.now()/15000);for(const visible of [1000,1500])assert.equal((await call('tick',{bucket,stage:7,visible,active:visible},t1)).status,200);
- const submitted=await call('save',{revision:a.revision,responses,stage:7,submit:true},t1);assert.equal(submitted.status,200);assert(submitted.body.attempt.completed_at);
+ const submitted=await call('save',{revision:a.revision,responses,stage:7,submit:true},t1);assert.equal(submitted.status,200);assert(submitted.body.attempt.completed_at);assert.deepEqual(submitted.body.attempt.responses,{});
+ const resumed=(await call('emailLogin',{email:'qa-a@example.test'})).body.token;assert.deepEqual((await call('load',{},resumed)).body.attempt.responses,{});assert.equal((await call('detail',{attemptId:a.id},resumed)).status,403);
  assert.deepEqual((await call('load',{},t2)).body.attempt.responses,{});
  let report=await call('roster',{cohortId:cohort.id},owner);assert.equal(report.status,200);const row=report.body.rows.find(x=>x.attempt?.id===a.id);assert.equal(row.activity.visible_ms,1500);
  assert.equal((await call('review',{attemptId:a.id,notes:'Synthetic private review',reviewed:true},owner)).status,200);
- const exported=await call('export',{cohortId:cohort.id},owner);assert.equal(exported.status,200);assert.equal(exported.body.events.filter(e=>e.id===eventId).length,1);assert(exported.body.revisions.length>=9);assert(!JSON.stringify(exported.body).includes(r.body.codes[0].code));
+ const exported=await call('export',{cohortId:cohort.id},owner);assert.equal(exported.status,200);assert.equal(exported.body.events.filter(e=>e.id===eventId).length,1);assert(exported.body.revisions.length>=9);assert.equal(exported.body.rows.find(x=>x.id===row.id).attempt.responses.comparison,prose);
  assert.equal((await call('reopen',{attemptId:a.id},owner)).status,200);assert.equal((await call('load',{},t1)).body.attempt.completed_at,null);
- assert.equal((await call('replaceCode',{learnerId:row.id},owner)).status,200);assert.equal((await call('load',{},t1)).status,401);
- console.log('Live API checks passed: sign-in, authorization, separate student records, all checkpoints, stale saves, telemetry deduplication, submission, review, export, reopening, and revocation.');
+ assert.equal((await call('enableEmailAccess',{cohortId:cohort.id},owner)).status,200);assert.equal((await call('load',{},t1)).status,401);assert.equal((await call('load',{},t2)).status,401);
+ const fresh=(await call('emailLogin',{email:'qa-a@example.test'})).body.token;assert(fresh);
+ const replaced=await call('replaceCode',{learnerId:row.id},owner);assert.equal(replaced.status,200);assert.equal((await call('load',{},fresh)).status,401);assert.equal((await call('login',{code:replaced.body.code})).status,401);
+ assert.equal((await call('revokeCode',{learnerId:row.id},owner)).status,200);assert.equal((await call('emailLogin',{email:'qa-a@example.test'})).status,401);
+ console.log('Live API checks passed: roster email login, unlisted emails, authorization, student separation, checkpoints, stale saves, telemetry, completion redaction, private instructor review/export, reopening, session invalidation and revocation.');
 }finally{if(cohort){const result=await call('deleteCohort',{cohortId:cohort.id,confirm:cohort.name},owner);assert.equal(result.status,200);console.log('Synthetic deployment cohort deleted.');}await call('logout',{},owner);}
