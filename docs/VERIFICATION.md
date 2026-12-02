@@ -14,9 +14,9 @@ Verified October 24, 2026. The automated checks and production build pass. The p
 
 ## Duration
 
-The authoring budget is 3 + 8 + 5 + 7 + 8 + 4 + 6 + 4 = **45 minutes**. A structured pacing review assigns time to reading, calculations, written responses, comparisons and reflection. There is no countdown or minimum time gate. The short pages do not add work beyond the eight stages.
+The current authoring budget is 1 + 6 + 2 + 3 + 4 + 2 + 3 + 3 = **24 minutes**. A structured pacing review assigns time to reading, calculations, written responses, comparisons and reflection. There is no countdown or minimum time gate. The short pages do not add work beyond the eight stages.
 
-The mechanical browser walkthrough verifies function, not learner thinking speed. **Actual learner timing is unvalidated until piloted.** Pilot with MBA and EMBA learners, record elapsed/visible estimates alongside participant feedback, and revise the text or prompts if typical completion falls outside 30–45 minutes. Do not represent the suggested duration as a measured student result.
+The mechanical browser walkthrough verifies function, not learner thinking speed. **Actual learner timing is unvalidated until piloted.** Pilot with MBA and EMBA learners, record elapsed/visible estimates alongside participant feedback, and revise the text or prompts if typical completion falls outside 20–25 minutes. Do not represent the suggested duration as a measured student result.
 
 ## Practical limits
 
@@ -92,3 +92,14 @@ Rechecked the numerical exhibits, company history, management claims and case-da
 Editorial judgment: ready for student use. The questions require case-specific reasoning and serve the stated learning aims. That judgment does not establish measured learning gains, attention, or completion time. The first learner group should still validate the 30–45-minute pacing estimate.
 
 Verification passed: all 38 automated tests and the production build. The revised introduction, fact labels and feedback, comparison prompts, first-position reference, debrief, and reflection feedback were reviewed in the browser. The expandable reference displays the learner's own explanation. Desktop and 390 px layouts remain readable with no horizontal overflow.
+
+
+## Revision 4: 20–25 minutes and usable preparation notes
+
+The unchanged 949-word case remains in seven short reading pages with three exhibits. The current exercise has 24 task/reading pages and five feedback screens, reduced from 75 screens. Nine brief written responses replace the repeated mini-essays. Prompts suggest short bullets; approximately 240–320 words of student writing cover the decision, constraint, evidence, alternatives, trade-off, objection, discussion, opening and reflection. All eight checkpoints and AI disclosure remain required.
+
+The 24-minute pacing budget allows six minutes for the case and exhibits, about four minutes for the introduction, closure and debrief, and fourteen minutes for calculations, thinking and brief writing. The target is 20–25 minutes; it is not a forced cutoff or a measured guarantee. A learner pilot is still required to validate the estimate, including accessibility needs.
+
+Responses accumulate as printable practice notes. The ending explicitly asks students to bring the printed assigned case and their own handwritten or printed preparation notes before every case class. The one-page checklist describes the process; a separate one-page blank sheet provides writing space. Neither replaces the student's own analysis. Students may use additional pages. Approved accessibility accommodations apply.
+
+New attempts use `warby-2024-v4`. Existing version 3 attempts retain their original pages and completion rules through version-aware frontend and backend dispatch. No SQL migration, reset or record conversion is needed. Cached clients must reload before saving a new version 4 attempt. The test suite covers both versions, new completion fields, pacing/page counts and escaping user content in the print export.

@@ -1,6 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import {learningPages} from './LearningPages';
-import {choices,choiceLabel,INITIAL_POSITION_STAGE,required,responseLabels,stages,validateStage,type Answers} from '../shared/lesson';
+import {legacyLearningPages} from './LearningPagesV3';
+import {lessonFor} from '../shared/versions';
+import {PrepNotes,printPrepNotes,prepNotesText} from './PrepNotes';
+import {choices,choiceLabel,responseLabels,type Answers} from '../shared/lesson';
 import {checklist,checklistPdfUrl} from './checklist';
 import {Button,CaseDialog,Field,Note,Options} from './components';
 import {download} from './api';
@@ -11,8 +14,11 @@ export function PreviewLesson(){return <LessonView l={usePreviewLearning()} prev
 export function LessonView({l,preview=false}:{l:ReturnType<typeof useLearning>;preview?:boolean}){
 const [reference,setReference]=useState(false),[feedback,setFeedback]=useState(false),[invalid,setInvalid]=useState<string[]>([]),[merges,setMerges]=useState<Record<string,string>>({});const heading=useRef<HTMLHeadingElement>(null);
  const {answers:a,stage:s}=l;
+ const lesson=lessonFor(l.attempt?.lesson_version||'warby-2024-v4');
+ const {INITIAL_POSITION_STAGE,required,stages,validateStage}=lesson;
+ const short=lesson.LESSON_VERSION==='warby-2024-v4';
  const [cursor,setCursor]=useState({stage:0,page:0});
- const pages=learningPages({s,a,field,options,set:k=>v=>l.update(k,v),initialLocked:!preview&&!!l.attempt?.checkpoints.includes(INITIAL_POSITION_STAGE),invalid});
+ const pages=(short?learningPages:legacyLearningPages)({s,a,field,options,set:k=>v=>l.update(k,v),initialLocked:!preview&&!!l.attempt?.checkpoints.includes(INITIAL_POSITION_STAGE),invalid});
  const page=cursor.stage===s?Math.min(cursor.page,pages.length-1):0; const current=pages[page];
  function goPage(p:number){setCursor({stage:s,page:p});setFeedback(false);setInvalid([]);if(!preview)try{localStorage.setItem(`cg.page.${l.attempt?.id}.${s}`,String(p));}catch{}window.scrollTo(0,0);}
  useEffect(()=>{if(preview){setCursor({stage:s,page:0});return;}try{const saved=Number(localStorage.getItem(`cg.page.${l.attempt?.id}.${s}`)||0);setCursor({stage:s,page:Math.max(0,Math.min(saved,pages.length-1))});}catch{}},[l.attempt?.id,s,preview]);function set(k:string){return(v:string)=>l.update(k,v);}
@@ -23,18 +29,18 @@ const [reference,setReference]=useState(false),[feedback,setFeedback]=useState(f
  async function review(){if(preview){if(current.feedback)setFeedback(true);else await next();return;}const missing=validateStage(s,a).filter(k=>current.fields.includes(k));setInvalid(missing);if(missing.length){setTimeout(()=>document.querySelector<HTMLElement>('[aria-invalid="true"], .invalid input')?.focus(),0);return;}if(await l.save()){if(current.feedback){setFeedback(true);l.event('feedback');window.scrollTo(0,0);}else await next();}}
  async function next(){if(preview){if(page<pages.length-1)goPage(page+1);else if(s<7)await l.navigate(s+1);else await l.save(false,true);return;}if(page<pages.length-1){if(await l.save())goPage(page+1);return;}const missing=validateStage(s,a);setInvalid(missing);if(missing.length){const target=pages.findIndex(p=>p.fields.some(k=>missing.includes(k)));if(target>=0)goPage(target);setInvalid(missing);return;}if(await l.save(true,s===7)){if(s<7)await l.navigate(s+1);else window.scrollTo(0,0);}}
  function openCase(){l.event('reference');setReference(true);}
- function personalSummary(){return `STUDENT CASE PREPARATION GUIDE · LEARNING SUMMARY\n\n${l.name}\nCompleted: ${l.attempt?.completed_at?new Date(l.attempt.completed_at).toLocaleString():''}\n\nInitial choice: ${choiceLabel(a.initial)}\nInitial reasoning: ${a.initialReason}\n\nFinal choice: ${choiceLabel(a.finalChoice)}\nWhat changed or held up: ${a.revisionReason}\n\nOpening contribution: ${a.opening}\n\nReflection: ${a.reflection}\nAI assistance: ${a.aiUse==='used'?a.aiDetails:'No AI assistance reported.'}\n\n${checklist}`;}
+ function personalSummary(){return `STUDENT CASE PREPARATION GUIDE · LEARNING SUMMARY\n\n${l.name}\nCompleted: ${l.attempt?.completed_at?new Date(l.attempt.completed_at).toLocaleString():''}\n\nInitial choice: ${choiceLabel(a.initial)}\nInitial reasoning: ${a.initialReason||a.decision||''}\n\nFinal choice: ${choiceLabel(a.finalChoice)}\nWhat changed or held up: ${a.revisionReason||a.objection||''}\n\nOpening contribution: ${a.opening}\n\nReflection: ${a.reflection}\nAI assistance: ${a.aiUse==='used'?a.aiDetails:'No AI assistance reported.'}\n\n${checklist}`;}
  if(!l.attempt)return <main className="narrow loading"><h1>Opening your exercise</h1><p role="status">{l.status}</p>
 
  {l.error&&<div role="alert" className="error">{l.error}</div>}<div className="actions"><Button onClick={()=>l.reload()}>Retry</Button><a href="#">Return to the start</a></div></main>;
  return <div className="workspace">
- <aside className="sidebar"><a className="brand" href="#"><span className="brand-icon" aria-hidden="true">c.</span>Case preparation</a><div className="sidebar-label">For students · Before each case class</div><nav aria-label="Exercise stages">{stages.map(([title,,minutes],i)=>{const unlocked=preview||i<=Math.max(-1,...l.attempt!.checkpoints)+1;return <button key={title} disabled={!unlocked||l.busy||(!preview&&!!l.attempt?.completed_at)} className={`stage-link ${s===i?'current':''}`} aria-current={s===i?'step':undefined} onClick={()=>l.navigate(i)}><span className={l.attempt!.checkpoints.includes(i)?'stage-number done':'stage-number'}>{l.attempt!.checkpoints.includes(i)?'✓':String(i+1).padStart(2,'0')}</span><span>{title}<small>{minutes} minutes</small></span></button>;})}</nav><div className="sidebar-bottom"><p>{l.name}</p><small>{l.cohort?.name}</small>{l.cohort?.deadline&&<small>Due {new Date(l.cohort.deadline).toLocaleString()}</small>}<button className="text-button" onClick={openCase}>Open case & exhibits ↗</button><a href="#privacy">What this exercise records</a></div></aside>
+ <aside className="sidebar"><a className="brand" href="#"><span className="brand-icon" aria-hidden="true">c.</span>Case preparation</a><div className="sidebar-label">For students · Before each case class</div><nav aria-label="Exercise stages">{stages.map(([title,,minutes],i)=>{const unlocked=preview||i<=Math.max(-1,...l.attempt!.checkpoints)+1;return <button key={title} disabled={!unlocked||l.busy||(!preview&&!!l.attempt?.completed_at)} className={`stage-link ${s===i?'current':''}`} aria-current={s===i?'step':undefined} onClick={()=>l.navigate(i)}><span className={l.attempt!.checkpoints.includes(i)?'stage-number done':'stage-number'}>{l.attempt!.checkpoints.includes(i)?'✓':String(i+1).padStart(2,'0')}</span><span>{title}<small>{minutes} {minutes===1?'minute':'minutes'}</small></span></button>;})}</nav><div className="sidebar-bottom"><p>{l.name}</p><small>{l.cohort?.name}</small>{l.cohort?.deadline&&<small>Due {new Date(l.cohort.deadline).toLocaleString()}</small>}<button className="text-button" onClick={openCase}>Open case & exhibits ↗</button><a href="#privacy">What this exercise records</a></div></aside>
  <div className="lesson-column"><header className="lesson-toolbar"><span className="mobile-brand">Case preparation</span><span className="save-status" role="status"><i className={l.status==='All changes saved'?'saved':''}/>{l.status}</span><button className="text-button" onClick={openCase}>Case & exhibits</button></header>{preview&&<div className="preview-banner"><span>Admin preview · Questions are optional · No student records are saved</span><a href="#instructor">Instructor workspace</a></div>}
  <main className="lesson-main" id="main"><div className="mobile-progress" aria-label={`Stage ${s+1} of 8`}>{stages.map((_,i)=><span className={i<=s?'filled':''} key={i}/>)}</div>
  {!preview&&<label className="mobile-stage-nav">Go to stage<select value={s} disabled={l.busy||(!preview&&!!l.attempt.completed_at)} onChange={e=>l.navigate(Number(e.target.value))}>{stages.map(([title],i)=><option key={title} value={i} disabled={!preview&&i>Math.max(-1,...l.attempt!.checkpoints)+1}>{i+1}. {title}</option>)}</select></label>}
  {preview&&<div className="preview-controls" aria-label="Admin preview navigation">
  <label>Stage<select value={s} onChange={e=>l.navigate(Number(e.target.value))}>{stages.map(([title],i)=><option value={i} key={title}>{i+1}. {title}</option>)}</select></label>
- <label>Page<select value={l.attempt.completed_at?'end':page} onChange={async e=>{if(e.target.value==='end'){await l.save(false,true);return;}const p=Number(e.target.value);if(l.attempt?.completed_at)await l.navigate(s);goPage(p);}}>{pages.map((p,i)=><option value={i} key={p.title+i}>{i+1}. {p.title}</option>)}<option value="end">Completion &amp; printable checklist</option></select></label>
+ <label>Page<select value={l.attempt.completed_at?'end':page} onChange={async e=>{if(e.target.value==='end'){await l.save(false,true);return;}const p=Number(e.target.value);if(l.attempt?.completed_at)await l.navigate(s);goPage(p);}}>{pages.map((p,i)=><option value={i} key={p.title+i}>{i+1}. {p.title}</option>)}<option value="end">Completion &amp; preparation notes</option></select></label>
  {s>=4&&s<=6&&<label className="preview-branch">Recommendation branch<select value={a.finalChoice||'stores'} onChange={e=>{for(const key of ['recommendation','finalChoice'])l.update(key,e.target.value);}}>{choices.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>}
  </div>}
  {l.error&&<div role="alert" className="error">{l.error}{!l.conflict&&<button className="text-button" onClick={()=>l.save()}>Retry save</button>}{l.error.includes('session')&&<a href="#login">Sign in again</a>}</div>}
@@ -42,12 +48,12 @@ const [reference,setReference]=useState(false),[feedback,setFeedback]=useState(f
  {l.attempt.completed_at?<section className="completion">
  <div className="completion-mark" aria-hidden="true">✓</div>
  <span className="eyebrow">Exercise complete</span>
- <h1 ref={heading} tabIndex={-1}>Print your case preparation checklist.</h1>
- <p className="lead">Download the one-page checklist and print a copy. Keep it beside you while preparing each case, then bring it and your notes to class.</p>
+ <h1 ref={heading} tabIndex={-1}>Bring your case and your preparation notes.</h1>
+ <p className="lead">Before every case class, bring a printed copy of the assigned case and your own handwritten or printed preparation notes. Have them ready to refer to during discussion.</p><p>Your notes should contain your decision question, evidence with references, calculations, comparison of options, recommendation, and questions. The checklist helps you prepare; your own notes are the material you will use in class.</p><details className="completion-debrief"><summary>Review and print my practice notes</summary><PrepNotes answers={a}/><div className="actions"><Button onClick={()=>printPrepNotes(a,l.name)}>Print my practice notes</Button><Button secondary onClick={()=>download('case-preparation-notes.txt',prepNotesText(a,l.name))}>Download my practice notes</Button></div></details>
  <section className="completion-handout" aria-label="Printable case preparation checklist">
- <p>Use it to guide your reading, analysis, notes, and discussion with teammates before class. It also reminds you how to contribute and reflect afterward.</p>
- <div className="actions"><a className="button" href={checklistPdfUrl} download="case-preparation-checklist.pdf">Download the checklist (PDF)</a><a href={checklistPdfUrl} target="_blank" rel="noreferrer">Open PDF to print</a></div>
- <p className="hint">One page. Open the PDF and choose Print. Use Letter paper, or choose Fit for A4.</p>
+ <p>Print the checklist and use the blank notes sheet for your next assigned case. Prepare your own notes first, then compare reasoning with teammates when collaboration is allowed. Keep your materials usable without a laptop; approved accessibility accommodations apply.</p>
+ <div className="actions"><a className="button" href={checklistPdfUrl} download="case-preparation-checklist.pdf">Download the checklist (PDF)</a><a href={`${import.meta.env.BASE_URL}downloads/case-preparation-notes.pdf`} download="case-preparation-notes.pdf">Download the blank notes sheet (PDF)</a></div>
+ <p className="hint">Each handout is one page. Open the PDF and choose Print. Use Letter paper, or choose Fit for A4.</p>
  </section>
  <details className="completion-debrief"><summary>Review my learning summary</summary>
  <div className="decision-comparison"><div><small>Your initial position</small><h3>{choiceLabel(a.initial)}</h3><p>Confidence {a.initialConfidence} of 5</p></div><div><small>Your final position</small><h3>{choiceLabel(a.finalChoice)}</h3><p>Confidence {a.finalConfidence} of 5</p></div></div>
@@ -55,10 +61,10 @@ const [reference,setReference]=useState(false),[feedback,setFeedback]=useState(f
  <Button secondary onClick={()=>download('case-practice-learning-summary.txt',personalSummary())}>Download my learning summary</Button>
  </details>
  <details className="completion-debrief"><summary>Read the debrief again</summary><Debrief/></details>
- <p className="hint">Your exercise is complete. Printing is a recommendation, not a completion requirement.</p>
+ <p className="hint">Your exercise is complete. Keep the practice notes as an example. Prepare a fresh set for each assigned case, and bring that case and those notes to class.</p>
  <a href="#">Return to the start</a></section>:<>
 
- <div className="stage-heading"><div className="eyebrow">{String(s+1).padStart(2,'0')} / 08 · {stages[s][2]} minutes suggested</div><h1 ref={heading} tabIndex={-1}>{feedback?(preview?'Feedback preview':'Review your reasoning'):current.title}</h1><p className="stage-subtitle">{stages[s][0]} · Page {page+1} of {pages.length}</p></div>
+ <div className="stage-heading"><div className="eyebrow">{String(s+1).padStart(2,'0')} / 08 · {stages[s][2]} {stages[s][2]===1?'minute':'minutes'} suggested</div><h1 ref={heading} tabIndex={-1}>{feedback?(preview?'Feedback preview':'Review your reasoning'):current.title}</h1><p className="stage-subtitle">{stages[s][0]} · Page {page+1} of {pages.length}</p></div>
  <div className="page-progress" aria-label={`Page ${page+1} of ${pages.length}`}><span style={{width:`${(page+1)/pages.length*100}%`}}/></div>
  {feedback?<section className="feedback page-feedback" id="feedback" aria-live="polite">{current.feedback}</section>:<div className="stage-body page-body">{current.body}</div>}
  {invalid.length>0&&<p className="error" role="alert">Complete the highlighted responses and remaining selections. Length requirements make space for reasoning; they do not assess its quality.</p>}

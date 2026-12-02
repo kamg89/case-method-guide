@@ -2,6 +2,8 @@ import {PGlite} from '@electric-sql/pglite';
 import {beforeAll,afterAll,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {makeHandler,hash} from '../supabase/functions/case-guide/handler';
+import {lessonFor} from '../shared/versions';
+import {LESSON_VERSION} from '../shared/lesson';
 import {fullAnswers} from './lesson.test';
 // A Postgres-backed adapter for the query subset used by the Edge Function.
 // The production smoke test separately verifies actual Supabase/PostgREST behavior.
@@ -33,7 +35,7 @@ class Query{
  if(this.sorts.length)sql+=' order by '+this.sorts.join(',');if(this.rangeValue.length)sql+=` limit ${this.rangeValue[1]-this.rangeValue[0]+1} offset ${this.rangeValue[0]}`;
  if(this.op!=='select')sql+=' returning '+this.fields;const r=await pg.query<any>(sql,args);if(this.options.count)return{data:null,count:r.rows[0].count,error:null};if(this.singleMode&&!r.rows.length&&!this.optional)return{data:null,error:{message:'not found'}};return{data:this.singleMode?r.rows[0]||null:r.rows,error:null};}catch(e:any){return{data:null,error:{message:e.message,code:e.code}};}}
 }
-async function call(action:string,data:any={},token=''){const r=await handler(new Request('https://test/functions/v1/case-guide',{method:'POST',headers:{'Content-Type':'application/json','x-case-session':token,origin:'http://127.0.0.1:4173'},body:JSON.stringify({action,...data})}));return{status:r.status,body:await r.json()};}
+async function call(action:string,data:any={},token=''){const r=await handler(new Request('https://test/functions/v1/case-guide',{method:'POST',headers:{'Content-Type':'application/json','x-case-session':token,origin:'http://127.0.0.1:4173'},body:JSON.stringify({action,...(action==='save'?{lessonVersion:LESSON_VERSION}:{}),...data})}));return{status:r.status,body:await r.json()};}
 beforeAll(async()=>{pg=new PGlite();await pg.exec('create role anon;create role authenticated;create role service_role bypassrls;');await pg.exec(readFileSync('supabase/migrations/20261024213014_case_guide.sql','utf8'));const db={from:(t:string)=>new Query(t),rpc:async(name:string,args:any)=>{try{const vals=Object.values(args);const r=await pg.query<any>(`select ${name}(${Object.keys(args).map((k,i)=>`${k} => $${i+1}`).join(',')}) as data`,vals.map(v=>typeof v==='object'?JSON.stringify(v):v));return{data:r.rows[0].data,error:null};}catch(e:any){return{data:null,error:{message:e.message,code:e.code}};}}};handler=makeHandler(db);
  for(const code of ['owner-test','owner-two'])await pg.query("insert into cg_credentials(role,token_hash) values('instructor',$1)",[await hash(code)]);
  teacher=(await call('login',{code:'owner-test'})).body.token;secondTeacher=(await call('login',{code:'owner-two'})).body.token;
@@ -67,4 +69,22 @@ it('rejects skipping, stale saves, missing disclosure, and replay after completi
  const r=await call('save',{revision:a.revision,responses,stage:7,submit:true},student);expect(r.body.attempt.completed_at).toBeTruthy();
  expect((await call('save',{revision:r.body.attempt.revision,responses,stage:7},student)).status).toBe(409);
 });
+it('rejects stale clients without silently reinterpreting new attempts',async()=>{const r=await call('save',{lessonVersion:'warby-2024-v3',revision:0,responses:{},stage:0},student);expect(r.status).toBe(409);});
 it('revocation invalidates an existing student session',async()=>{expect((await call('replaceCode',{learnerId:learner},teacher)).status).toBe(200);expect((await call('load',{},student)).status).toBe(401);});
+
+it('resumes and completes a version 3 attempt with its original requirements',async()=>{
+ const imported=await call('importRoster',{cohortId:cohort,rows:[{student_id:'LEGACY',display_name:'Legacy test'}]},teacher);
+ const token=(await call('login',{code:imported.body.codes[0].code})).body.token;
+ const started=(await call('load',{},token)).body.attempt;
+ await pg.query("update cg_attempts set lesson_version='warby-2024-v3' where id=$1",[started.id]);
+ let a=(await call('load',{},token)).body.attempt;
+ const old=lessonFor('warby-2024-v3');const responses=fullAnswers();
+ for(const fields of Object.values(old.required))for(const [key,min] of Object.entries(fields))if((responses[key]||'').trim().length<min)responses[key]='Evidence and a reason to check the assumption. '.repeat(Math.ceil(min/40));
+ expect([0,1,2,3,4,5,6,7].flatMap(s=>old.validateStage(s,responses))).toEqual([]);
+ for(let stage=0;stage<8;stage++){
+  const saved=await call('save',{lessonVersion:undefined,revision:a.revision,responses,stage,checkpoint:true},token);
+  expect(saved.status).toBe(200);a=saved.body.attempt;
+ }
+ const complete=await call('save',{lessonVersion:undefined,revision:a.revision,responses,stage:7,submit:true},token);
+ expect(complete.status).toBe(200);expect(complete.body.attempt.lesson_version).toBe('warby-2024-v3');expect(complete.body.attempt.completed_at).toBeTruthy();
+});

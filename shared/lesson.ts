@@ -1,14 +1,14 @@
-export const LESSON_VERSION = 'warby-2024-v3';
+export const LESSON_VERSION = 'warby-2024-v4';
 export const INITIAL_POSITION_STAGE = 2;
 export const stages = [
-  ['What is a case?','Understand the material and the method',3],
-  ['Read the case','Meet the decision maker and understand the situation',8],
-  ['Find the decision','Turn the situation into a question',5],
-  ['Work with evidence','Separate what is known from what is inferred',7],
-  ['Compare the options','Apply strategy ideas to weigh the alternatives',8],
-  ['Test your argument','Respond to a serious objection',4],
-  ['Join the discussion','Prepare a contribution and respond to others',6],
-  ['Take stock','Review what you learned and finish',4],
+  ['What is a case?','Understand the method and start useful notes',1],
+  ['Read the case','Meet the decision maker and study the exhibits',6],
+  ['Find the decision','Start your notes with the question and stakes',2],
+  ['Work with evidence','Record evidence and its limits',3],
+  ['Compare the options','Use a concept to compare and choose',4],
+  ['Test your argument','Address an objection and state your position',2],
+  ['Join the discussion','Prepare an opening and a useful question',3],
+  ['Take stock','Review your notes and prepare to bring them',3],
 ] as const;
 export const choices = [
   ['stores','Prioritize selective store expansion','Build access to fitting and eye exams in carefully chosen markets.'],
@@ -18,7 +18,7 @@ export const choices = [
 export type Answers = Record<string,string>;
 export type Attempt = {id:string; lesson_version:string; revision:number; responses:Answers; checkpoints:number[]; started_at:string; updated_at:string; completed_at:string|null; stage:number};
 export const initialAttempt = ():Attempt => ({id:crypto.randomUUID(),lesson_version:LESSON_VERSION,revision:0,responses:{},checkpoints:[],started_at:new Date().toISOString(),updated_at:new Date().toISOString(),completed_at:null,stage:0});
-export const evidence = [
+const allEvidence = [
  {id:'e1',text:'The reported net loss was $47.2 million smaller in 2023 than in 2022.',answer:'fact',why:'Subtracting the reported $63.2 million loss from the previous $110.4 million loss gives $47.2 million. A calculation can be a fact when its inputs and method are explicit. The change does not establish which activity caused the improvement.'},
  {id:'e2',text:'Stores appear to generate value beyond the purchases completed inside them.',answer:'interpretation',why:'Mixed customer journeys and eye exams support this reading of the business. The conclusion still goes beyond the reported facts: the case does not measure that additional value.'},
  {id:'e3',text:'Locations considered for expansion will attract customers with needs similar to those served by existing stores.',answer:'assumption',why:'This premise extends observations about existing locations to markets not yet observed. It could be reasonable, but the supplied evidence has not established it.'},
@@ -26,6 +26,7 @@ export const evidence = [
  {id:'e5',text:'Growth alongside a lower gross margin makes the economics of expansion a priority for further analysis.',answer:'interpretation',why:'The figures are reported facts. Choosing which issue deserves attention is an analytical judgment. This interpretation is reasonable without establishing that store expansion caused the margin decline.'},
  {id:'e6',text:'Results from a small pilot will be useful for deciding which markets to enter next.',answer:'assumption',why:'A staged recommendation relies on results being informative beyond the pilot. Differences in markets, execution and timing could weaken that premise.'},
 ] as const;
+export const evidence = allEvidence.filter(e => ['e1','e2','e6'].includes(e.id));
 export const checks = {
  orientation:{prompt:'You have read a case once. With twenty minutes left to prepare, which next step is most useful?',options:[
  ['summarize','Condense the case into a chronological summary so you can retrieve its main facts during discussion.'],
@@ -65,28 +66,28 @@ export const checks = {
  }}
 } as const;
 export const required:Record<number,Record<string,number>> = {
- 0:{privacy:1},
- 1:{firstRead:70},
- 2:{decision:70,constraint:40,scenario:1,initial:1,initialReason:45,initialConfidence:1},
- 3:{e1:1,e2:1,e3:1,e4:1,e5:1,e6:1,revenueGrowth:1,storeGrowth:1,limits:65,evidenceRef:1},
- 4:{criteria:50,storesCase:45,digitalCase:45,stagedCase:45,recommendation:1,tradeoff:65},
- 5:{objection:80,revisionReason:60,finalChoice:1,finalConfidence:1},
- 6:{opening:90,discussionMove:1,discussionReply:90,discussionReflect:45},
- 7:{orientation:1,transfer:1,reflection:100,aiUse:1,debriefRead:1},
+  0:{privacy:1},
+  1:{},
+  2:{decision:30,constraint:20,initial:1,initialConfidence:1},
+  3:{e1:1,e2:1,e6:1,revenueGrowth:1,storeGrowth:1,limits:40},
+  4:{comparison:90,recommendation:1,tradeoff:35},
+  5:{objection:45,finalChoice:1,finalConfidence:1},
+  6:{discussionReply:45,opening:50},
+  7:{reflection:40,notesReady:1,aiUse:1,debriefRead:1},
 };
 export function validateStage(stage:number,a:Answers):string[]{
  const issues:string[]=[];
  for(const [key,min] of Object.entries(required[stage]||{})) if(typeof a[key]!=='string'||a[key].trim().length<min) issues.push(key);
- const enums:Record<string,string[]>={orientation:checks.orientation.options.map(x=>x[0]),privacy:['yes'],initial:choices.map(x=>x[0]),scenario:['decision','evaluation','diagnosis'],recommendation:choices.map(x=>x[0]),finalChoice:choices.map(x=>x[0]),discussionMove:checks.discussionMove.options.map(x=>x[0]),transfer:checks.transfer.options.map(x=>x[0]),aiUse:['none','used'],debriefRead:['yes']};
+ const enums:Record<string,string[]>={orientation:checks.orientation.options.map(x=>x[0]),privacy:['yes'],initial:choices.map(x=>x[0]),scenario:['decision','evaluation','diagnosis'],recommendation:choices.map(x=>x[0]),finalChoice:choices.map(x=>x[0]),discussionMove:checks.discussionMove.options.map(x=>x[0]),transfer:checks.transfer.options.map(x=>x[0]),aiUse:['none','used'],debriefRead:['yes'],notesReady:['yes']};
  for(const key of Object.keys(required[stage]||{})) if(enums[key]&&!enums[key].includes(a[key])) issues.push(key);
- if(stage===3){for(const e of evidence)if(!['fact','interpretation','assumption'].includes(a[e.id]))issues.push(e.id);for(const k of ['revenueGrowth','storeGrowth']) if(!a[k]||!Number.isFinite(Number(a[k]))||Number(a[k])< -100||Number(a[k])>1000)issues.push(k);if(!['Exhibit 1','Exhibit 2','Exhibit 3'].includes(a.evidenceRef))issues.push('evidenceRef');}
+ if(stage===3){for(const e of evidence)if(!['fact','interpretation','assumption'].includes(a[e.id]))issues.push(e.id);for(const k of ['revenueGrowth','storeGrowth']) if(!a[k]||!Number.isFinite(Number(a[k]))||Number(a[k])< -100||Number(a[k])>1000)issues.push(k);}
  if(stage===2||stage===5){const k=stage===2?'initialConfidence':'finalConfidence';if(!['1','2','3','4','5'].includes(a[k]))issues.push(k);}
- if(stage===7&&a.aiUse==='used'&&(!a.aiDetails||a.aiDetails.trim().length<40))issues.push('aiDetails');
+ if(stage===7&&a.aiUse==='used'&&(!a.aiDetails||a.aiDetails.trim().length<20))issues.push('aiDetails');
  return [...new Set(issues)];
 }
 export function validAnswers(value:unknown):value is Answers {return !!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length<=60&&Object.entries(value).every(([k,v])=>/^[a-zA-Z][a-zA-Z0-9]*$/.test(k)&&typeof v==='string'&&v.length<=6000);}
 export function readyToSubmit(a:Answers,checkpoints:number[]){return stages.every((_,i)=>checkpoints.includes(i)&&validateStage(i,a).length===0);}
-export const responseLabels:Record<string,string>={firstRead:'First reading: person, decision and stakes',orientation:'Reading strategy',initial:'Initial choice',initialReason:'Initial reasoning',initialConfidence:'Initial confidence',decision:'Decision question',constraint:'Constraint and uncertainty',scenario:'Case type',revenueGrowth:'Revenue growth %',storeGrowth:'Store growth %',limits:'Limits of the numbers',evidenceRef:'Evidence reference',criteria:'Decision criteria',storesCase:'Case for stores',digitalCase:'Case for digital',stagedCase:'Case for staged investment',recommendation:'Recommendation',tradeoff:'Trade-off',objection:'Response to objection',revisionReason:'Reason for revision or defense',finalChoice:'Final choice',finalConfidence:'Final confidence',opening:'Opening contribution',discussionMove:'Discussion move',discussionReply:'Discussion contribution',discussionReflect:'What the discussion added',transfer:'Transfer check',reflection:'Final reflection',aiUse:'AI assistance',aiDetails:'AI disclosure'};
+export const responseLabels:Record<string,string>={comparison:'Comparison using one criterion and a course concept',notesReady:'Reviewed the preparation notes and what to bring',firstRead:'First reading: person, decision and stakes',orientation:'Reading strategy',initial:'Initial choice',initialReason:'Initial reasoning',initialConfidence:'Initial confidence',decision:'Decision question',constraint:'Constraint and uncertainty',scenario:'Case type',revenueGrowth:'Revenue growth %',storeGrowth:'Store growth %',limits:'Limits of the numbers',evidenceRef:'Evidence reference',criteria:'Decision criteria',storesCase:'Case for stores',digitalCase:'Case for digital',stagedCase:'Case for staged investment',recommendation:'Recommendation',tradeoff:'Trade-off',objection:'Response to objection',revisionReason:'Reason for revision or defense',finalChoice:'Final choice',finalConfidence:'Final confidence',opening:'Opening contribution',discussionMove:'Discussion move',discussionReply:'Discussion contribution',discussionReflect:'What the discussion added',transfer:'Transfer check',reflection:'Final reflection',aiUse:'AI assistance',aiDetails:'AI disclosure'};
 for(const item of evidence)responseLabels[item.id]=`Evidence: ${item.text}`;
 export function choiceLabel(key:string){return choices.find(x=>x[0]===key)?.[1]||key;}
 export function feedbackFor(stage:number,a:Answers){

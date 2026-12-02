@@ -1,4 +1,5 @@
-import { LESSON_VERSION, INITIAL_POSITION_STAGE, readyToSubmit, validAnswers, validateStage } from '../../../shared/lesson.ts';
+import { LESSON_VERSION, validAnswers } from '../../../shared/lesson.ts';
+import { lessonFor } from '../../../shared/versions.ts';
 const origins = new Set(['https://kamg89.github.io','http://127.0.0.1:4173','http://localhost:4173']);
 export async function hash(s:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).map(x=>x.toString(16).padStart(2,'0')).join('');}
 function secret(){return Array.from(crypto.getRandomValues(new Uint8Array(24))).map(x=>x.toString(16).padStart(2,'0')).join('');}
@@ -43,8 +44,10 @@ export function makeHandler(db:any){return async(req:Request)=>{
     const cohort=unwrap(await db.from('cg_cohorts').select('name,deadline').eq('id',learner.cohort_id).single());
     return send({attempt:studentAttempt(a),name:learner.display_name,cohort});
    }
-   check(a.lesson_version===LESSON_VERSION,'This attempt uses an older lesson. Contact your instructor.',409);
+   check(['warby-2024-v3',LESSON_VERSION].includes(a.lesson_version),'This lesson version is not supported. Contact your instructor.',409);
+   const {INITIAL_POSITION_STAGE,validateStage,readyToSubmit}=lessonFor(a.lesson_version);
    if(b.action==='save'){
+    if(a.lesson_version===LESSON_VERSION)check(b.lessonVersion===a.lesson_version,'The guide has been updated. Reload this page before continuing. Your saved work is safe.',409);
     check(validAnswers(b.responses),'Invalid response data.');if(a.checkpoints.includes(INITIAL_POSITION_STAGE))for(const k of ['initial','initialReason','initialConfidence'])check(b.responses[k]===a.responses[k],'Your first judgment is preserved after its checkpoint. Revise your position in the later stages.');check(Number.isInteger(b.stage)&&b.stage>=0&&b.stage<8,'Invalid stage.');check(Number.isInteger(b.revision)&&b.revision>=0,'Invalid revision.');
     check(b.stage<=Math.max(-1,...a.checkpoints)+1,'Complete the preceding stage first.');
     const checkpoint=b.checkpoint===true;const submit=b.submit===true;

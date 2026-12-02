@@ -90,13 +90,15 @@ Supabase CLI authentication is required. Custom code/session authentication is w
 
 For future SQL changes: inspect the project name and reference, review a new additive migration, test against local PGlite or a disposable database, and apply it only to `apyakpyzoealaxbvhqnn`. Do not use `supabase db reset`, an unverified `--linked` target, or credentials from another app. Do not reapply the already-installed initial migration. Schema migrations are not run by GitHub Actions. Existing migrations are immutable.
 
-The frontend's GitHub Actions variable `VITE_API_URL` is the public endpoint above. Frontend deployment needs no database/service-role secret. A push to `main` tests, builds and publishes GitHub Pages. A failed build does not replace the existing site. Review pending lesson attempts before changing `LESSON_VERSION`: old attempts are blocked from saving to a new version. Preserve the old implementation or provide a deliberate migration; do not silently reinterpret old responses.
+The frontend's GitHub Actions variable `VITE_API_URL` is the public endpoint above. Frontend deployment needs no database/service-role secret. A push to `main` tests, builds and publishes GitHub Pages. A failed build does not replace the existing site. New attempts use `warby-2024-v4` (20–25 minutes). Existing version 3 attempts resume the preserved original lesson and retain its original duration and requirements. Both frontend and server select rules by the saved version. A cached older client must reload before saving a new version 4 attempt. Future changes must preserve old implementations or provide a deliberate migration; never silently reinterpret saved responses.
 
-## Free service availability and Sidecar
+## Free service availability and paused companion apps
 
 The dedicated project was created on October 24, 2026 after a fresh quote of **$0 per month**. No paid add-ons or database branches were enabled. GitHub Pages serves this public repository under GitHub Free's public-repository offering. Quotas and product terms can change; review dashboards before a large cohort. [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
 
 As authorized, **Sidecar Classroom was paused** to free the project slot. Its database-backed features remain unavailable while paused. Its tables were not changed or deleted. Restoring it may require freeing another project slot or changing the plan; do not pause this app while students are working without planning for the outage.
+
+On December 2, 2026, the owner authorized pausing **SiteMarker Companion** (`xjhqcpicsbanqcktnlnx`) to restore Case Method Guide after inactivity. SiteMarker database features are unavailable while paused; its database and records were not modified. Credentia Accounting was not changed. The organization remained on Free.
 
 Supabase Free projects with low activity over a seven-day period may be paused. Current documentation allows restoring a paused project for up to **one year after pausing**. Resume from its dashboard within that window; do not treat pausing as indefinite archival storage. Export important records and check service availability before assignment. The public landing page may load while the backend is paused, but student sign-in, admin preview authorization, and server saves will be unavailable. No paid upgrade or artificial keep-alive automation has been configured. [Supabase project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)
 
@@ -104,6 +106,8 @@ For support, check Edge Function logs, migration history and the project's secur
 
 ## Updating the printable checklist
 
-Edit `src/checklist.json`, which also supplies the checklist in the downloadable learning summary. Run `python3 scripts/build-checklist.py` with ReportLab installed to regenerate `public/downloads/case-preparation-checklist.pdf`. The script refuses to create content that exceeds one page, preserves 11.5 pt body text, and uses deterministic PDF metadata. Commit the source and PDF together. Normal app builds use the committed PDF and need no Python packages.
+Edit `src/checklist.json`, which also supplies the checklist in the downloadable learning summary. Run `python3 scripts/build-checklist.py` with ReportLab installed to regenerate `public/downloads/case-preparation-checklist.pdf` and the separate blank `public/downloads/case-preparation-notes.pdf`. The script refuses to create content that exceeds one page, preserves 11.5 pt body text, and uses deterministic PDF metadata. Commit the source and PDF together. Normal app builds use the committed PDF and need no Python packages.
 
 After editing, confirm that the PDF has one page and render it for visual inspection. Check that the completion screen's download and open-to-print links resolve under the GitHub Pages base path. The PDF contains no student information and is public. Students choose Print from their PDF viewer; the app does not open a print dialog automatically or require proof of printing.
+
+Students can also print their own practice responses from the completion screen or download them as plain text. The print window supports the browser’s Save as PDF option. Those notes are private student content; they are never written into public app assets.

@@ -17,7 +17,7 @@ export function useLearning(){
   const current=ar.current;const outgoing={...draft.current};const atStage=stageRef.current;
   if(!checkpoint&&!submit&&JSON.stringify(outgoing)===JSON.stringify(current.responses)&&current.stage===atStage){setStatus('All changes saved');return true;}
   setBusy(true);setStatus('Saving…');
-  const operation=(async()=>{try{const r=await api('save',{revision:current.revision,responses:outgoing,stage:atStage,checkpoint,submit});accept(r.attempt);
+  const operation=(async()=>{try{const r=await api('save',{lessonVersion:current.lesson_version,revision:current.revision,responses:outgoing,stage:atStage,checkpoint,submit});accept(r.attempt);
    const unchanged=JSON.stringify(draft.current)===JSON.stringify(outgoing);setStatus(unchanged?'All changes saved':'New changes waiting to save');
    if(unchanged)localStorage.removeItem(key.current);else localStorage.setItem(key.current,JSON.stringify({revision:r.attempt.revision,responses:draft.current,stage:stageRef.current}));setError('');return true;
   }catch(e){if(e instanceof ApiError&&e.status===409){blocked.current=true;try{const r=await api('load');setConflict(r.attempt);}catch{}setStatus('Compare versions before saving');}else setStatus('Not synced. Draft kept on this device.');setError((e as Error).message);return false;}finally{task.current=null;setBusy(false);}})();task.current=operation;return operation;
