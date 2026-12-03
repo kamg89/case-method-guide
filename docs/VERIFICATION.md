@@ -1,6 +1,6 @@
 # Verification and timing
 
-Verification history through December 2, 2026. The latest release checks are recorded in the final section. Automated and live API tests use disposable synthetic learners; the production roster and student work remain private.
+Verification history through December 3, 2026. The latest release checks are recorded in the final section. Automated and live API tests use disposable synthetic learners; the production roster and student work remain private.
 
 ## Checks
 
@@ -166,3 +166,11 @@ All **50 automated tests** and the production build pass. New checks cover margi
 Replaced the earlier single-founder portrait and storefront photograph with the instructor's supplied group photo, storefront, store interior and online-shopping image. The case now explicitly identifies four Wharton MBA co-founders; the opening distinguishes Gilboa and Blumenthal's leadership roles from the full founding team. The images are uncropped, larger, and load eagerly on individual case pages. Each opens a larger copy through a standard link. The source files are unchanged and their checksums are recorded in the media provenance file. Undated online prices are explicitly excluded from case-date evidence.
 
 All 50 existing tests and the production build pass. Local browser review confirmed that the supplied images load at their proper proportions, and that the 390 px layout has no horizontal overflow. Questions, lesson version, completion rules, timing, credentials, database and backend are unchanged.
+
+## Final functional review, December 3, 2026
+
+Teaching content, images, handouts, and lesson requirements are unchanged. A browser review found that navigating from the student participation-terms page to instructor sign-in retained the student form's local state. The login form now remounts when its audience changes, clearing that stale state. Reproducing the transition locally confirmed that instructor sign-in displays its blank email field immediately. Password-dialog Escape restores focus to the email field.
+
+All 50 automated tests and the production build pass. A complete student-view walkthrough covered all 30 screens, required-answer gates, numerical mistakes and retries, inline exhibits and Escape focus return, authored feedback, revised recommendations, personal notes download, the conditional AI disclosure, and completion without submitted answers or scores. The walkthrough used temporary instructor-preview answers, not a real learner's account. Desktop, 768 px tablet, and 390 px phone layouts were reviewed; the phone and tablet pages checked had no horizontal overflow.
+
+The live API suite passed against the dedicated project: roster email login and terms, authorization, separate student records, checkpoint enforcement, revision conflicts, event and timing deduplication, completion redaction, instructor review/export, reopening, and revoked sessions. The disposable cohort was deleted. A read-only check confirmed that the real roster and its existing attempt remained intact. The project was active and healthy, with no warning-level security, performance, or health issues reported. No backend deployment or database migration was needed. The 20–25-minute duration remains an authoring estimate until a learner pilot.
