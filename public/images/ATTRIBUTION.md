@@ -1,22 +1,25 @@
-# Photograph credits
+# Case image provenance
 
-These photographs illustrate the case's people and setting. They do not imply endorsement of this guide by the photographers, depicted people, OpenStax or Warby Parker.
+The images below were supplied by the instructor for use in this guide. They are copied without alteration and displayed at a responsive size, without cropping. No Creative Commons license or photographer credit is asserted for these supplied files. The guide does not claim ownership of the images or imply endorsement by Warby Parker or the depicted people.
 
-## Dave Gilboa portrait
+| File | Use in the case |
+|---|---|
+| `warby-founders.png` | Founding history: the four co-founders. |
+| `warby-storefront.png` | Opening: a Warby Parker store entrance. |
+| `warby-store-interior.png` | Physical-service proposal: the store environment. |
+| `warby-online-shopping.png` | Digital proposal: an example of frame and lens selection. |
 
-- Local file: `gilboa-openstax.webp`.
-- Source: [OpenStax, Entrepreneurship, section 1.1, Figure 1.2](https://openstax.org/books/entrepreneurship/pages/1-1-entrepreneurship-today).
-- Figure (a): modification of **“775208326EC00084_TechCrunch”**, by **TechCrunch/Flickr**; [Creative Commons Attribution 2.0](https://creativecommons.org/licenses/by/2.0/).
-- The source file is a two-photograph composite. Its second photograph, figure (b), is **“Warby Parker Aventura Mall”**, by **Phillip Pessar/Flickr**, also [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
-- The app displays only the Dave Gilboa portrait through a CSS crop. The stored source composite is otherwise unchanged. The caption credits TechCrunch and OpenStax and describes this display treatment. Both underlying creators are credited here.
-- [OpenStax source image](https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/66f9631894235919a69eedbe53a666c77b08a318).
+The founding text identifies Dave Gilboa, Neil Blumenthal, Andrew Hunt and Jeffrey Raider as the four co-founders, verified against [Wharton's May 2013 account](https://magazine.wharton.upenn.edu/digital/neil-blumenthal-shares-the-warby-parker-story/). Names in the text are not a left-to-right identification of the people in the photograph.
 
-## New York store
+Dates and original photographer credits for the supplied images were not provided. Store photographs illustrate the environment rather than a verified location at the case date. The online-shopping screenshot is not used as evidence of pricing or features on March 1, 2024. Its caption makes that distinction. The supplied Summer 2022 advertisement is not used in the exercise.
 
-- Local file: `warby-store-2019.jpg`.
-- Photograph: **“Warby Parker (48059227692)”**, Upper East Side, New York, June 13, 2019.
-- Photographer: **Ajay Suresh**.
-- Source and license record: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Warby_Parker_(48059227692).jpg).
-- License: [Creative Commons Attribution 2.0](https://creativecommons.org/licenses/by/2.0/).
-- [Original Flickr image](https://live.staticflickr.com/65535/48059227692_17e4e79ca3_o.jpg).
-- Displayed at a reduced size, without editing the photograph. The image is illustrative, not a claim about this particular store's financial results.
+The previous OpenStax portrait and Ajay Suresh storefront assets have been replaced and removed from this deployment. Their original credits remain in repository history.
+
+## Source-file checksums
+
+These SHA-256 values identify the unchanged supplied files.
+
+- `warby-founders.png`: `fea6ccf1985356448b5a28a08650c2355c34834813d3658d5bca0308926047bd`
+- `warby-storefront.png`: `6ca73b301fcb73518879b07c09c2b88f2a4a5ee01409d09d0e42576948690783`
+- `warby-store-interior.png`: `e5298a3fbbec6cd179707747bd5eb8ae0475ef262b4e6c2b9c3fe089eafb69a4`
+- `warby-online-shopping.png`: `960aaf0ba636ea7f481f531d757f81f03eff7410c1f030b4396e49666952a222`

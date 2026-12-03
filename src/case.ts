@@ -5,14 +5,14 @@ export const caseSections = [
   {
     "title": "The next investment",
     "paragraphs": [
-      "On March 1, 2024, Dave Gilboa had two sets of numbers to reconcile. Warby Parker, the eyewear company he had co-founded and led with Neil Blumenthal, had ended 2023 with 237 stores, 37 more than a year earlier. It had also recorded a net loss of $63.2 million. The business was growing, but the question of where to put the next dollar had become harder to answer.",
+      "On March 1, 2024, Dave Gilboa had two sets of numbers to reconcile. Warby Parker, the eyewear company he led with fellow co-founder Neil Blumenthal, had ended 2023 with 237 stores, 37 more than a year earlier. It had also recorded a net loss of $63.2 million. The business was growing, but the question of where to put the next dollar had become harder to answer.",
       "At the next investment review, Gilboa would need a priority that he and Blumenthal could defend. Additional stores would bring fitting and eye exams closer to more customers. Digital improvements could help the company get more from the business it already had. A limited test of both would preserve room to change direction, but postpone a larger commitment. Each proposal promised growth. Each involved a trade-off: funding one priority would delay the benefits of another."
     ]
   },
   {
     "title": "Making eyewear easier to buy",
     "paragraphs": [
-      "Warby Parker began at Wharton, where Dave Gilboa, Neil Blumenthal, Andrew Hunt, and Jeffrey Raider were MBA classmates. Frustrated by expensive glasses, they launched the company online in February 2010, selling their own designs directly to customers. Its Home Try-On program addressed a practical obstacle: customers wanted to see how frames looked and felt before buying them. They could select five frames and try them at home for five days. The first permanent store followed in 2013. By the end of 2023, the company operated a network across the United States and Canada.",
+      "Warby Parker was founded by four Wharton MBA classmates: Dave Gilboa, Neil Blumenthal, Andrew Hunt, and Jeffrey Raider. Frustrated by expensive glasses, they launched the company online in February 2010, selling their own designs directly to customers. Its Home Try-On program addressed a practical obstacle: customers wanted to see how frames looked and felt before buying them. They could select five frames and try them at home for five days. The first permanent store followed in 2013. By the end of 2023, the company operated a network across the United States and Canada.",
       "They entered a market with powerful established businesses, including Luxottica, which owned eyewear brands and retail chains. By 2023, the filing identified EssilorLuxottica and VSP as competitors, alongside independent optical shops. Competition involved price, quality, style, and service, in stores and online. A convenient website could help a returning buyer; a new customer might still need a fitting or eye exam."
     ]
   },
