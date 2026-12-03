@@ -33,8 +33,8 @@ export const caseSections = [
   {
     "title": "Getting more from the existing network",
     "paragraphs": [
-      "The digital proposal began with a different opportunity. Customers did not necessarily stay in one channel. They could research frames online and buy in a store, or visit a store and later order online. Warby Parker offered virtual tools as well as physical service. An improvement before or after the store visit could therefore matter to the whole purchase, even if the transaction appeared in only one channel's sales.",
-      "The proposal would give priority to helping customers find suitable frames, move between services, and return for another purchase. It would use the existing network while the company improved the experience around it. Its attraction depended on the problem being solved. An easier digital journey could help a customer who knew what they needed. It might do less for someone who needed a nearby exam or fitting. Digital improvements could reach existing customers sooner, but competitors could also improve their websites and services."
+      "The digital proposal would improve the website and app to help more customers complete a purchase using the existing network. Someone might browse frames online, visit a store for fitting, and order later. Priorities could include clearer guidance on frame width and fit, easier booking of exams at nearby stores, and fewer steps to upload a prescription or reorder. Store staff could also retrieve a customer's saved frame choices so the customer would not have to start again.",
+      "The aim was to reduce abandoned purchases and encourage repeat buying. The work would require software development, links between store and online systems, and staff training. Extra gross profit or savings in serving customers would need to cover development and ongoing support costs. Higher online sales alone would not establish that benefit. These improvements would not bring an exam or fitting service closer to customers who lacked a nearby store, and rivals could offer similar features."
     ]
   },
   {
