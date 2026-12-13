@@ -120,10 +120,12 @@ export function makeHandler(db:any){return async(req:Request)=>{
    }
    throw new HttpError(403,'This operation requires instructor access.');
   }
-  async function cohort(id:string){check(uuid(id),'Invalid cohort.');const c=unwrap(await db.from('cg_cohorts').select('*').eq('id',id).eq('owner_id',cred.id).maybeSingle());check(c,'Cohort not found.',404);return c;}
+  const accessibleCohorts=()=>db.from('cg_instructor_cohorts')
+   .select('id,owner_id,name,deadline,created_at').eq('instructor_id',cred.id);
+  async function cohort(id:string){check(uuid(id),'Invalid cohort.');const c=unwrap(await accessibleCohorts().eq('id',id).maybeSingle());check(c,'Cohort not found.',404);return c;}
   async function learner(id:string){check(uuid(id),'Invalid student.');const l=unwrap(await db.from('cg_learners').select('*').eq('id',id).maybeSingle());check(l,'Student not found.',404);await cohort(l.cohort_id);return l;}
   async function attempt(id:string){check(uuid(id),'Invalid attempt.');const a=unwrap(await db.from('cg_attempts').select('*').eq('id',id).maybeSingle());check(a,'Attempt not found.',404);await learner(a.learner_id);return a;}
-  if(b.action==='cohorts'){const cs=unwrap(await db.from('cg_cohorts').select('*').eq('owner_id',cred.id).order('created_at',{ascending:false}));const settings=cs.length?unwrap(await db.from('cg_class_access').select('cohort_id,email_only').in('cohort_id',cs.map((c:any)=>c.id))):[];return send({cohorts:cs.map((c:any)=>({...c,class_login:settings.some((s:any)=>s.cohort_id===c.id&&s.email_only)}))});}
+  if(b.action==='cohorts'){const cs=unwrap(await accessibleCohorts().order('created_at',{ascending:false}));const settings=cs.length?unwrap(await db.from('cg_class_access').select('cohort_id,email_only').in('cohort_id',cs.map((c:any)=>c.id))):[];return send({cohorts:cs.map((c:any)=>({...c,class_login:settings.some((s:any)=>s.cohort_id===c.id&&s.email_only)}))});}
   if(b.action==='enableEmailAccess'){
    await cohort(b.cohortId);
    const ls=unwrap(await db.from('cg_learners').select('external_id').eq('cohort_id',b.cohortId));check(ls.every((l:any)=>validEmail(l.external_id)&&l.external_id===normalizeEmail(l.external_id)),'Use a lowercase email address as every student ID before enabling email access.');

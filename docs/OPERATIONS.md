@@ -47,6 +47,14 @@ The roster shows not started, in progress, completed, and reviewed states. Open 
 
 **Reopen submission** allows editing while retaining earlier checkpoint snapshots. A first judgment remains preserved after its initial checkpoint; later recommendation fields capture reconsideration. Students must submit again. Review flags reset when reopened.
 
+## Sharing a class with another instructor
+
+Each instructor signs in with a separate credential. A database administrator can grant a second instructor full access to a specific class by linking the instructor credential ID and class ID in `cg_cohort_admins`. Check both IDs in the dedicated guide project. Keep emails, passwords and account setup statements out of source control.
+
+Class admins can read private notes, export records, reopen submissions and delete the class. They see the same roster and student work as the owner. Access applies only to the classes assigned to that credential. New classes belong to the instructor who creates them.
+
+To remove access to one shared class, remove just that instructor’s membership for that class. The server checks the membership on the next request. To disable the login entirely, revoke that credential and its sessions. If instructors shared a password, also change it for every remaining account that used it.
+
 ## Access recovery and sessions
 
 The private instructor code and internal individual credentials contain 192 bits of randomness and are stored as SHA-256 hashes. The instructor password uses a random salt and PBKDF2-SHA256 with 600,000 iterations; plaintext is not stored in the database. There is no student password. Sessions expire after seven days. The browser stores session tokens in session storage; credentials and emails are never put in URLs.
@@ -85,7 +93,7 @@ The database keeps one record per attempt and 15-second wall-clock bucket, takin
 
 ## Deletion and retention
 
-Records remain until the instructor deletes the cohort. Export records you need first. In **Cohort settings**, deletion requires the exact cohort name. The backend verifies instructor ownership and deletes that specific cohort ID; foreign keys remove only its roster, student credentials/sessions, attempts, revisions, events, timing, reviews, and acceptance receipts. Other cohorts and instructor credentials remain. There is no in-app undo. Local drafts and previously downloaded exports are separate copies and must be handled separately.
+Records remain until the instructor deletes the cohort. Export records you need first. In **Cohort settings**, deletion requires the exact cohort name. The backend verifies that the instructor owns or administers that class and deletes the selected cohort. Foreign keys remove its admin memberships, roster, student credentials/sessions, attempts, revisions, events, timing, reviews, and acceptance receipts. Other cohorts and instructor credentials remain. There is no in-app undo. Local drafts and previously downloaded exports are separate copies and must be handled separately.
 
 Provider operational logs follow the providers' policies. The application does not collect webcam recordings, browsing history, raw keystrokes or IP addresses as student records. The login limiter stores a hash derived from the request IP; provider infrastructure may log IPs.
 
@@ -102,7 +110,7 @@ Provider operational logs follow the providers' policies. The application does n
 
 This is a separate database and service role from every other app. No existing course files or other projects' tables were used. The original migration creates only explicitly named `cg_` objects; its grants/revokes target those objects. It contains no schema drop, truncate, reset, wildcard table mutation, or organization-level operation.
 
-All twelve application tables have RLS enabled, with no browser access policies and no grants to `anon` or `authenticated`. Supabase's informational **RLS Enabled No Policy** notice is intentional: only the authenticated Edge Function uses the server-only service role. Every student operation derives the learner/attempt from its session, and every instructor operation checks cohort ownership. No client-supplied learner ID determines student data access. Privileged functions are inaccessible to browser roles. Inputs are validated, saves use atomic revision checks, and duplicate event IDs are ignored.
+All application tables have RLS enabled, with no browser access policies and no grants to `anon` or `authenticated`. Supabase's informational **RLS Enabled No Policy** notice is intentional: only the authenticated Edge Function uses the server-only service role. Every student operation derives the learner/attempt from its session, and the server checks the active instructor’s ownership or explicit membership for every class request. No client-supplied learner ID determines student data access. Privileged functions are inaccessible to browser roles. Inputs are validated, saves use atomic revision checks, and duplicate event IDs are ignored.
 
 The Edge Function checks `SUPABASE_URL` against the dedicated project before creating a database client. Accidentally deploying it to another project fails closed. `scripts/deploy-backend.mjs` also checks the pinned project and refuses conflicting environment or CLI-link targets. It accepts no arbitrary arguments and can only deploy the `case-guide` function. It cannot reset a database or pause/delete a project.
 
@@ -139,7 +147,7 @@ Students can print their own practice responses or download them as plain text f
 
 The access migrations add only `cg_class_access`, `cg_sessions.class_version`, an index on `cg_learners.external_id`, and an explicit per-cohort `email_only` setting. They do not modify existing responses or other apps. Their filenames match the recorded hosted versions. `cg_class_access` has RLS and no browser grants. Its legacy password-hash field is nullable, unused by email access, and cleared when email access is enabled; class configuration is excluded from exports.
 
-The instructor-email migration adds a nullable `login_email` to the existing protected credentials table, constrains it to instructor rows, and adds a unique index. It creates no new table or browser grant. The private email mapping is provisioned separately on the existing instructor credential ID; the credential hash, existing sessions, and cohort ownership stay intact. Instructor email login always requires the matching private code. A roster email alone cannot grant an instructor role.
+The instructor email and password migrations protect the sign-in details in `cg_credentials`. Instructor sign-in requires a password or a matching backup code. The `cg_instructor_cohorts` view uses the caller’s database permissions and filters out revoked and student credentials. Only the server can read this view through the Data API.
 
 ## Updating participation terms
 

@@ -38,7 +38,9 @@ class Query{
  if(this.op!=='select')sql+=' returning '+this.fields;const r=await pg.query<any>(sql,args);if(this.options.count)return{data:null,count:r.rows[0].count,error:null};if(this.singleMode&&!r.rows.length&&!this.optional)return{data:null,error:{message:'not found'}};return{data:this.singleMode?r.rows[0]||null:r.rows,error:null};}catch(e:any){return{data:null,error:{message:e.message,code:e.code}};}}
 }
 async function call(action:string,data:any={},token=''){const r=await handler(new Request('https://test/functions/v1/case-guide',{method:'POST',headers:{'Content-Type':'application/json','x-case-session':token,origin:'http://127.0.0.1:4173'},body:JSON.stringify({action,...(['emailLogin','login'].includes(action)?{termsAccepted:true,termsVersion:TERMS_VERSION}:{}),...(action==='save'?{lessonVersion:LESSON_VERSION}:{}),...data})}));return{status:r.status,body:await r.json()};}
-beforeAll(async()=>{pg=new PGlite();await pg.exec('create role anon;create role authenticated;create role service_role bypassrls;');await pg.exec(readFileSync('supabase/migrations/20261024213014_case_guide.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202211951_class_email_login.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202212706_email_only_access.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202222911_instructor_email_access.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202225038_login_honor_and_password.sql','utf8'));const db={from:(t:string)=>new Query(t),rpc:async(name:string,args:any)=>{try{const vals=Object.values(args);const r=await pg.query<any>(`select ${name}(${Object.keys(args).map((k,i)=>`${k} => $${i+1}`).join(',')}) as data`,vals.map(v=>v!==null&&typeof v==='object'?JSON.stringify(v):v));return{data:r.rows[0].data,error:null};}catch(e:any){return{data:null,error:{message:e.message,code:e.code}};}}};handler=makeHandler(db);
+beforeAll(async()=>{pg=new PGlite();await pg.exec('create role anon;create role authenticated;create role service_role bypassrls;');await pg.exec(readFileSync('supabase/migrations/20261024213014_case_guide.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202211951_class_email_login.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202212706_email_only_access.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202222911_instructor_email_access.sql','utf8'));await pg.exec(readFileSync('supabase/migrations/20261202225038_login_honor_and_password.sql','utf8'));
+ await pg.exec(readFileSync('supabase/migrations/20261213205523_cohort_admin_access.sql','utf8'));
+ const db={from:(t:string)=>new Query(t),rpc:async(name:string,args:any)=>{try{const vals=Object.values(args);const r=await pg.query<any>(`select ${name}(${Object.keys(args).map((k,i)=>`${k} => $${i+1}`).join(',')}) as data`,vals.map(v=>v!==null&&typeof v==='object'?JSON.stringify(v):v));return{data:r.rows[0].data,error:null};}catch(e:any){return{data:null,error:{message:e.message,code:e.code}};}}};handler=makeHandler(db);
  for(const code of ['owner-test','owner-two'])await pg.query("insert into cg_credentials(role,token_hash) values('instructor',$1)",[await hash(code)]);
  teacher=(await call('login',{code:'owner-test'})).body.token;secondTeacher=(await call('login',{code:'owner-two'})).body.token;
  cohort=(await call('createCohort',{name:'Synthetic QA cohort'},teacher)).body.cohort.id;
@@ -47,6 +49,39 @@ beforeAll(async()=>{pg=new PGlite();await pg.exec('create role anon;create role 
  learner=(await pg.query<any>('select id from cg_learners')).rows[0].id;
 },30000);
 afterAll(async()=>await pg.close());
+it('limits a second admin to the assigned cohort and rechecks access on every request',async()=>{
+ const admin=(await pg.query<any>('select id from cg_credentials where token_hash=$1',[await hash('owner-two')])).rows[0].id;
+ const shared=(await call('createCohort',{name:'Shared class'},teacher)).body.cohort;
+ await pg.query('insert into cg_cohort_admins(instructor_id,cohort_id) values($1,$2)',[admin,shared.id]);
+ try {
+  expect((await call('cohorts',{},secondTeacher)).body.cohorts).toEqual([{...shared,class_login:false}]);
+  expect((await call('roster',{cohortId:shared.id},secondTeacher)).body.rows).toEqual([]);
+  expect((await call('updateCohort',{cohortId:shared.id,name:'Renamed'},secondTeacher)).status).toBe(200);
+  expect((await call('cohorts',{},teacher)).body.cohorts).toContainEqual({...shared,name:'Renamed',class_login:false});
+  expect((await call('export',{cohortId:cohort,instructor_id:shared.owner_id},secondTeacher)).status).toBe(404);
+  expect((await call('revokeCode',{learnerId:learner},secondTeacher)).status).toBe(404);
+  expect((await call('roster',{cohortId:shared.id},student)).status).toBe(403);
+  await pg.query('delete from cg_cohort_admins where instructor_id=$1 and cohort_id=$2',[admin,shared.id]);
+  expect((await call('cohorts',{},secondTeacher)).body.cohorts).toEqual([]);
+  expect((await call('roster',{cohortId:shared.id},secondTeacher)).status).toBe(404);
+  expect((await call('roster',{cohortId:shared.id},teacher)).status).toBe(200);
+ } finally {
+  await pg.query('delete from cg_cohorts where id=$1',[shared.id]);
+ }
+});
+it('keeps class permissions private and read-only for the application',async()=>{
+ for(const role of ['anon','authenticated','service_role']){
+  await pg.exec('set role '+role);
+  try {
+   for(const relation of ['cg_cohort_admins','cg_instructor_cohorts']){
+    const read=pg.query('select * from '+relation);
+    if(role==='service_role')await expect(read).resolves.toBeDefined();
+    else await expect(read).rejects.toThrow('permission denied');
+   }
+   await expect(pg.query('delete from cg_cohort_admins where false')).rejects.toThrow('permission denied');
+  } finally {await pg.exec('reset role');}
+ }
+});
 it('requires authentication and rejects foreign origins',async()=>{expect((await call('cohorts')).status).toBe(401);const r=await handler(new Request('https://test',{method:'POST',headers:{origin:'https://attacker.example'},body:'{"action":"health"}'}));expect(r.status).toBe(403);});
 it('isolates students and instructors from unauthorized records',async()=>{expect((await call('cohorts',{},student)).status).toBe(403);expect((await call('roster',{cohortId:cohort},secondTeacher)).status).toBe(404);expect((await call('replaceCode',{learnerId:learner},secondTeacher)).status).toBe(404);const r=await call('load',{},student);expect(r.body.attempt.learner_id).toBeUndefined();expect(r.body.name).toBe('Synthetic Student');});
 it('authorizes the preview check only for instructors without creating learner activity',async()=>{
