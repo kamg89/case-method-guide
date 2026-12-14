@@ -30,11 +30,6 @@ export function makeHandler(db:any){return async(req:Request)=>{
    const bucket=Math.floor(Date.now()/600000);
    // Allow a whole class behind one campus IP; also limit each email separately.
    const allowed=unwrap(await db.rpc('cg_rate_limit',{p_key:await hash('login:'+ip),p_bucket:bucket,p_limit:120}));check(allowed,'Too many attempts. Wait ten minutes before trying again.',429);
-   if(b.action==='beginLogin'){
-    const email=normalizeEmail(b.email);check(validEmail(email),'Enter a valid email address.');
-    const c=unwrap(await db.from('cg_credentials').select('id').eq('login_email',email).eq('role','instructor').is('revoked_at',null).maybeSingle());
-    return send({kind:c?'instructor':'student'});
-   }
    let credential:any;let classVersion:string|null=null;
    if(b.action==='adminPasswordLogin'){
     const email=normalizeEmail(b.email);check(validEmail(email)&&typeof b.password==='string'&&b.password.length>0&&b.password.length<=256,'Enter your instructor email and password.');
@@ -46,19 +41,30 @@ export function makeHandler(db:any){return async(req:Request)=>{
     const emailAllowed=unwrap(await db.rpc('cg_rate_limit',{p_key:await hash('instructor-email:'+email),p_bucket:bucket,p_limit:15}));check(emailAllowed,'Too many attempts. Wait ten minutes before trying again.',429);
     credential=unwrap(await db.from('cg_credentials').select('*').eq('login_email',email).eq('token_hash',await hash(b.code.trim())).eq('role','instructor').is('revoked_at',null).maybeSingle());
     check(credential,'The instructor email or admin code is not valid.',401);
-   }else if(b.action==='emailLogin'){
-    const email=normalizeEmail(b.email);check(validEmail(email),'Enter your email from the class roster.');
-    const emailAllowed=unwrap(await db.rpc('cg_rate_limit',{p_key:await hash('class-email:'+email),p_bucket:bucket,p_limit:15}));check(emailAllowed,'Too many attempts for this email. Wait ten minutes before trying again.',429);
-    const learners=unwrap(await db.from('cg_learners').select('id,cohort_id').eq('external_id',email).limit(10));
+   }else if(b.action==='beginLogin'||b.action==='emailLogin'){
+    const firstStep=b.action==='beginLogin';
+    const email=normalizeEmail(b.email);check(validEmail(email),'Enter a valid email address.');
+    if(firstStep){
+     const instructor=unwrap(await db.from('cg_credentials').select('id').eq('login_email',email).eq('role','instructor').is('revoked_at',null).maybeSingle());
+     if(instructor)return send({kind:'instructor'});
+    }
+    // Check before showing the terms and again at sign-in, even if the first step was skipped.
+    const rateKey=(firstStep?'class-email-start:':'class-email:')+email;
+    const emailAllowed=unwrap(await db.rpc('cg_rate_limit',{p_key:await hash(rateKey),p_bucket:bucket,p_limit:15}));check(emailAllowed,'Too many attempts for this email. Wait ten minutes before trying again.',429);
+    const denied='Email not recognized. Use the email address on your class roster or contact your instructor.';
+    const learners=unwrap(await db.from('cg_learners').select('id,cohort_id').eq('external_id',email).limit(11));
+    // Never decide that a match is unique from a truncated list.
+    check(learners.length<=10,denied,401);
     const matches:any[]=[];
     for(const l of learners){
-     const config=unwrap(await db.from('cg_class_access').select('*').eq('cohort_id',l.cohort_id).maybeSingle());
+     const config=unwrap(await db.from('cg_class_access').select('email_only,version').eq('cohort_id',l.cohort_id).maybeSingle());
      if(config?.email_only){
-      const c=unwrap(await db.from('cg_credentials').select('*').eq('learner_id',l.id).eq('role','student').is('revoked_at',null).maybeSingle());
+      const c=unwrap(await db.from('cg_credentials').select('id,role').eq('learner_id',l.id).eq('role','student').is('revoked_at',null).maybeSingle());
       if(c)matches.push({credential:c,version:config.version});
      }
     }
-    check(matches.length===1,'Email not recognized. Use the email listed by your instructor.',401);
+    check(matches.length===1,denied,401);
+    if(firstStep)return send({kind:'student'});
     credential=matches[0].credential;classVersion=matches[0].version;
    }else{
     check(text(b.code,80),'Enter your access code.');

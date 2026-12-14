@@ -13,7 +13,13 @@ export default function LoginPanel({instructor=false}:{instructor?:boolean}){
  function signedIn(result:{token:string;role:string}){sessionStorage.setItem('cg.session',result.token);sessionStorage.setItem('cg.role',result.role);setPassword('');setCode('');location.hash=result.role==='instructor'?'instructor':'learn';}
  async function submit(event:FormEvent){event.preventDefault();setBusy(true);setError('');try{
   if(phase==='terms'){if(!accepted)throw new Error('Confirm the terms before signing in.');signedIn(await api('emailLogin',{email,termsAccepted:true,termsVersion:TERMS_VERSION},''));}
-  else {const result=await api('beginLogin',{email},'');if(result.kind==='instructor')setAdminOpen(true);else if(instructor)throw new Error('Use your registered instructor email, or the private admin code below.');else {setEmail(email.trim().toLowerCase());setAccepted(false);setPhase('terms');}}
+  else {
+   const result=await api('beginLogin',{email},'');
+   if(result.kind==='instructor')setAdminOpen(true);
+   else if(instructor)throw new Error('Use your registered instructor email, or the private admin code below.');
+   else if(result.kind==='student'){setEmail(email.trim().toLowerCase());setAccepted(false);setPhase('terms');}
+   else throw new Error('We could not confirm your email. Please try again.');
+  }
  }catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  async function passwordSubmit(event:FormEvent){event.preventDefault();setBusy(true);setError('');try{signedIn(await api('adminPasswordLogin',{email,password},''));}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  async function codeSubmit(event:FormEvent){event.preventDefault();setBusy(true);setError('');try{const result=await api('login',{code},'');if(result.role!=='instructor'){await api('logout',{},result.token);throw new Error('Use the private instructor code.');}signedIn(result);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}

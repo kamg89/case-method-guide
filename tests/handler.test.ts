@@ -126,6 +126,32 @@ it('resumes and completes a version 3 attempt with its original requirements',as
  expect(complete.status).toBe(200);expect(complete.body.attempt.lesson_version).toBe('warby-2024-v3');expect(complete.body.attempt.completed_at).toBeTruthy();
 });
 
+it('checks the active roster before showing the terms, without signing anyone in',async()=>{
+ const email='roster.test+case@example.test';
+ const unknown=await call('beginLogin',{email:'unlisted@example.test'});
+ expect(unknown.status).toBe(401);
+ expect(unknown.body).toEqual({error:expect.stringContaining('class roster')});
+ expect((await call('emailLogin',{email:'unlisted@example.test'})).status).toBe(401);
+ const cohortId=(await call('createCohort',{name:'Roster screening'},teacher)).body.cohort.id;
+ const rows=[{student_id:email,display_name:'Sample student'}];
+ expect((await call('importRoster',{cohortId,rows},teacher)).status).toBe(200);
+ expect((await call('beginLogin',{email})).status).toBe(401);
+ expect((await call('enableEmailAccess',{cohortId},teacher)).status).toBe(200);
+ const start=await call('beginLogin',{email:' Roster.Test+Case@Example.Test '});
+ expect(start.status).toBe(200);
+ expect(start.body).toEqual({kind:'student'});
+ const sessions=await pg.query(`select 1 from cg_sessions s join cg_credentials d on d.id=s.credential_id
+  join cg_learners l on l.id=d.learner_id where l.cohort_id=$1`,[cohortId]);
+ expect(sessions.rows).toHaveLength(0);
+ const report=(await call('export',{cohortId},teacher)).body;
+ expect(report.agreements).toHaveLength(0);
+ expect(report.rows[0].attempt).toBeFalsy();
+ const duplicate=(await call('createCohort',{name:'Duplicate roster test'},teacher)).body.cohort.id;
+ await call('enableEmailAccess',{cohortId:duplicate},teacher);
+ await call('importRoster',{cohortId:duplicate,rows},teacher);
+ for(const action of ['beginLogin','emailLogin'])expect((await call(action,{email})).status).toBe(401);
+});
+
 it('uses roster emails alone, keeps records private after completion, and enforces revocation',async()=>{
  const classCohort=(await call('createCohort',{name:'Synthetic email cohort'},teacher)).body.cohort.id;
  expect((await call('enableEmailAccess',{cohortId:classCohort},secondTeacher)).status).toBe(404);
@@ -152,7 +178,9 @@ it('uses roster emails alone, keeps records private after completion, and enforc
  expect((await call('load',{},resumed)).status).toBe(401);expect((await call('load',{},second)).status).toBe(401);
  const replacement=(await call('emailLogin',{email:'learner.one@example.test'})).body.token;
  const id=exported.rows.find((r:any)=>r.external_id==='learner.one@example.test').id;
+ expect((await call('beginLogin',{email:'learner.one@example.test'})).body).toEqual({kind:'student'});
  expect((await call('revokeCode',{learnerId:id},teacher)).status).toBe(200);
+ expect((await call('beginLogin',{email:'learner.one@example.test'})).status).toBe(401);
  expect((await call('load',{},replacement)).status).toBe(401);
  expect((await call('emailLogin',{email:'learner.one@example.test'})).status).toBe(401);
  const restored=await call('replaceCode',{learnerId:id},teacher);
@@ -183,12 +211,12 @@ it('shows a password step only for active instructor emails and requires the sto
  const password='Synthetic password for testing';
  const id=(await pg.query<any>("insert into cg_credentials(role,token_hash,login_email,password_hash) values('instructor',$1,'password-admin@example.test',$2) returning id",[await hash('backup-test-code'),await passwordHash(password)])).rows[0].id;
  const start=await call('beginLogin',{email:' PASSWORD-ADMIN@EXAMPLE.TEST '});expect(start.body).toEqual({kind:'instructor'});
- expect((await call('beginLogin',{email:'unknown@example.test'})).body).toEqual({kind:'student'});
+ expect((await call('beginLogin',{email:'unknown@example.test'})).status).toBe(401);
  expect((await call('adminPasswordLogin',{email:'password-admin@example.test',password:'wrong'})).status).toBe(401);
  const result=await call('adminPasswordLogin',{email:'password-admin@example.test',password});expect(result.status).toBe(200);expect(result.body.role).toBe('instructor');expect(result.body.password_hash).toBeUndefined();
  expect((await call('cohorts',{},result.body.token)).status).toBe(200);
  await pg.query('update cg_credentials set revoked_at=now() where id=$1',[id]);
- expect((await call('beginLogin',{email:'password-admin@example.test'})).body).toEqual({kind:'student'});
+ expect((await call('beginLogin',{email:'password-admin@example.test'})).status).toBe(401);
  expect((await call('adminPasswordLogin',{email:'password-admin@example.test',password})).status).toBe(401);
 });
 

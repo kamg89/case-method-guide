@@ -14,6 +14,8 @@ try{
  assert.equal((await call('enableEmailAccess',{cohortId:cohort.id},owner)).status,200);
  const r=await call('importRoster',{cohortId:cohort.id,rows:[{student_id:'qa-a@example.test',display_name:'Synthetic Learner A'},{student_id:'qa-b@example.test',display_name:'Synthetic Learner B'}]},owner);assert.equal(r.status,200);
  assert.deepEqual(r.body.codes,[]);
+ assert.deepEqual((await call('beginLogin',{email:' QA-A@EXAMPLE.TEST '})).body,{kind:'student'});
+ assert.equal((await call('beginLogin',{email:'unlisted@example.test'})).status,401);
  assert.equal((await call('emailLogin',{email:'qa-a@example.test',termsAccepted:false})).status,400);
  assert.equal((await call('emailLogin',{email:'unlisted@example.test'})).status,401);
  const t1=(await call('emailLogin',{email:' QA-A@EXAMPLE.TEST '})).body.token,t2=(await call('emailLogin',{email:'qa-b@example.test'})).body.token;
