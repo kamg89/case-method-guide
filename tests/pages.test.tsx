@@ -5,7 +5,22 @@ import {version4LearningPages} from '../src/LearningPagesV4';
 import {Debrief} from '../src/Debrief';
 import {caseSections} from '../src/case';
 import {CaseText} from '../src/components';
-import {required} from '../shared/lesson';
+import {LessonView} from '../src/Lesson';
+import {initialAttempt,required} from '../shared/lesson';
+it('offers the optional podcast only after completion',()=>{
+ const lesson={
+  attempt:initialAttempt(),answers:{},stage:7,name:'Student',cohort:null,status:'',error:'',conflict:null,busy:false,
+  update:()=>{},save:async()=>true,navigate:async()=>true,resolve:async()=>{},reload:async()=>{},event:()=>{},
+ };
+ const url='https://freakonomics.com/podcast/why-do-your-eyeglasses-cost-1000/';
+ expect(renderToStaticMarkup(<LessonView l={lesson}/>)).not.toContain(url);
+ lesson.attempt.completed_at=new Date().toISOString();
+ const completed=renderToStaticMarkup(<LessonView l={lesson}/>);
+ expect(completed).toContain('Optional listening');
+ expect(completed).toContain(`href="${url}" target="_blank" rel="noopener noreferrer"`);
+ expect(completed).toContain('Why Do Your Eyeglasses Cost $1,000?');
+});
+
 describe('investment decision and debrief',()=>{
  const props={a:{},field:(_id:string,label:string)=><label>{label}</label>,options:()=>null,set:()=>()=>{},initialLocked:false,invalid:[]};
  const titles=['A case for selective stores','A case for digital expansion','A case for staged investment'];
