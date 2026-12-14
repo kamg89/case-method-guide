@@ -116,3 +116,17 @@
 .completion-confirmation p{margin:0 auto;font-size:1.125rem;line-height:1.5;text-wrap:balance}
 .completion-confirmation .hint{font-size:.9375rem;color:#4f5c50;margin-top:6px}
 .completion-confirmation a{display:inline-block;margin-top:12px;line-height:1.5;padding:10px 4px;font-weight:600}
+
+.login-layout h1,.terms-login h1,.stage-heading h1,.completion h1{text-wrap:balance}
+.terms-login strong{overflow-wrap:anywhere}
+.confidence{min-inline-size:0}
+.page-footer{background:#faf9f6}
+/* Keep the active field and its character count above the sticky buttons. */
+html:has(.lesson-topbar){scroll-padding-block:min(126px,30vh) min(210px,38vh)}
+@media(max-width:360px){
+ .guide-intro h1,.completion h1{font-size:2.1rem;margin-bottom:20px}
+ .guide-intro{padding:20px 0 28px}
+ .confidence>div{gap:6px}
+ .confidence label{gap:4px}
+ .confidence input{margin:0}
+}
