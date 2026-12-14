@@ -5,7 +5,7 @@ import {legacyLearningPages} from './LearningPagesV3';
 import {lessonFor} from '../shared/versions';
 import {LESSON_VERSION,choices,choiceLabel,responseLabels,type Answers} from '../shared/lesson';
 import {checklistPdfUrl} from './checklist';
-import {Button,CaseDialog,ReferenceContext,type ReferenceTarget,Field,Note,Options} from './components';
+import {Button,CaseDialog,ReferenceContext,type ReferenceTarget,Field,Options} from './components';
 import {Debrief} from './Debrief';
 import {download} from './api';
 import {useLearning} from './useLearning';
@@ -13,6 +13,32 @@ import {usePreviewLearning} from './usePreviewLearning';
 import SignOutButton from './SignOutButton';
 import {guideProgress,previousPage,type GuidePosition} from './navigation';
 export default function Lesson(){return <LessonView l={useLearning()}/>;}
+
+function OptionalPodcast(){
+ return <aside className="podcast-pick" aria-labelledby="podcast-heading">
+  <img className="podcast-cover" src={`${import.meta.env.BASE_URL}images/freakonomics-radio.jpg`} width="1024" height="1024" alt="Freakonomics Radio with Stephen J. Dubner" loading="lazy"/>
+  <div className="podcast-heading">
+   <span className="podcast-kicker">
+    <svg aria-hidden="true" width="26" height="20" viewBox="0 0 26 20" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+     <path d="M1 9v2m4-6v10m4-13v16m4-11v6m4-9v12m4-10v8m4-5v2"/>
+    </svg>
+    Optional listening
+   </span>
+   <h2 id="podcast-heading">Curious to know more?</h2>
+  </div>
+  <div className="podcast-description">
+   <h3>Why Do Your Eyeglasses Cost $1,000?</h3>
+   <p>Freakonomics Radio explores how EssilorLuxottica grew so large. Hear Warby Parker's founders explain why shoppers were more willing to pay $95 than $45.</p>
+  </div>
+  <div className="podcast-action">
+   <a href="https://freakonomics.com/podcast/why-do-your-eyeglasses-cost-1000/" target="_blank" rel="noopener noreferrer">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2.2a1 1 0 0 1 1.5-.87l10 5.8a1 1 0 0 1 0 1.74l-10 5.8A1 1 0 0 1 3 13.8z"/></svg>
+    Listen to the episode<span className="sr-only"> on Freakonomics Radio (opens in a new tab)</span>
+   </a>
+   <span>55 min</span>
+  </div>
+ </aside>;
+}
 export function PreviewLesson({studentView=false}:{studentView?:boolean}){const admin=usePreviewLearning();const student=usePreviewLearning(true);return <LessonView key={studentView?'student-view':'admin-preview'} l={studentView?student:admin} preview={!studentView} sandbox/>;}
 export function LessonView({l,preview=false,sandbox=false}:{l:ReturnType<typeof useLearning>;preview?:boolean;sandbox?:boolean}){
 const [reference,setReference]=useState<ReferenceTarget|null>(null),[feedback,setFeedback]=useState(false),[invalid,setInvalid]=useState<string[]>([]),[merges,setMerges]=useState<Record<string,string>>({});const heading=useRef<HTMLHeadingElement>(null);
@@ -73,9 +99,7 @@ const [reference,setReference]=useState<ReferenceTarget|null>(null),[feedback,se
  <div className="actions"><a className="button" href={checklistPdfUrl} download="case-preparation-checklist.pdf">Download the checklist (PDF)</a><a href={`${import.meta.env.BASE_URL}downloads/sample-case-preparation-notes.pdf`} download="sample-case-preparation-notes.pdf">Download sample preparation notes (PDF)</a></div>
  <p className="hint">Each handout is one page. Open the PDF and choose Print. Use Letter paper, or choose Fit for A4.</p>
  </section>
- <Note title="Optional listening">
-  <p>Curious about the eyewear industry? We recommend <a href="https://freakonomics.com/podcast/why-do-your-eyeglasses-cost-1000/" target="_blank" rel="noopener noreferrer">Why Do Your Eyeglasses Cost $1,000?<span className="sr-only"> (opens in a new tab)</span></a> from <em>Freakonomics Radio</em>. You'll hear how EssilorLuxottica grew so large and why Warby Parker's founders settled on $95 a pair after considering $45.</p>
- </Note>
+ <OptionalPodcast/>
  <details className="completion-debrief"><summary>Read the debrief again</summary><Debrief/></details>
  <p className="hint">Your exercise is complete. Use the sample notes as an example. Prepare your own notes for each assigned case, and bring that case and those notes to class.</p>
  <a href="#">Return to the start</a></section>:<>

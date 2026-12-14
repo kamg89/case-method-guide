@@ -12,6 +12,7 @@ import '@fontsource/dm-sans/latin-500.css';
 import '@fontsource/dm-sans/latin-600.css';
 import '@fontsource/source-serif-4/latin-400.css';
 import '@fontsource/source-serif-4/latin-500.css';
+import '@fontsource/source-serif-4/latin-700.css';
 import '@fontsource/source-serif-4/latin-400-italic.css';
 import './styles.css';
 function Header(){return <header className="site-header"><a className="brand" href="#"><span className="brand-icon" aria-hidden="true">c.</span>Case preparation guide</a><div className="header-actions"><a href="#instructor/login" className="quiet-link">Instructor access ↗</a>{sessionStorage.getItem('cg.session')&&<SignOutButton/>}</div></header>;}

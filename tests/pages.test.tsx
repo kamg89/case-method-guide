@@ -17,6 +17,9 @@ it('offers the optional podcast only after completion',()=>{
  lesson.attempt.completed_at=new Date().toISOString();
  const completed=renderToStaticMarkup(<LessonView l={lesson}/>);
  expect(completed).toContain('Optional listening');
+ expect(completed).toContain('Curious to know more?');
+ expect(completed).toContain('images/freakonomics-radio.jpg');
+ expect(completed).toContain('Listen to the episode');
  expect(completed).toContain(`href="${url}" target="_blank" rel="noopener noreferrer"`);
  expect(completed).toContain('Why Do Your Eyeglasses Cost $1,000?');
 });
