@@ -10,10 +10,12 @@ export const caseSections = [
     ]
   },
   {
-    "title": "Making eyewear easier to buy",
+    "title": "Warby Parker and its rivals",
+    "subheading": { "before": 1, "title": "How competitors reached customers" },
     "paragraphs": [
-      "Warby Parker was founded by four Wharton MBA classmates: Dave Gilboa, Neil Blumenthal, Andrew Hunt, and Jeffrey Raider. Frustrated by expensive glasses, they launched the company online in February 2010, selling their own designs directly to customers. Its Home Try-On program addressed a practical obstacle: customers wanted to see how frames looked and felt before buying them. They could select five frames and try them at home for five days. The first permanent store followed in 2013. By the end of 2023, the company operated a network across the United States and Canada.",
-      "They entered a market with powerful established businesses, including Luxottica, which owned eyewear brands and retail chains. By 2023, the filing identified EssilorLuxottica and VSP as competitors, alongside independent optical shops. Competition involved price, quality, style, and service, in stores and online. A convenient website could help a returning buyer; a new customer might still need a fitting or eye exam."
+      "Dave Gilboa, Neil Blumenthal, Andrew Hunt, and Jeffrey Raider were MBA classmates at Wharton. Frustrated by expensive glasses, they launched Warby Parker online in February 2010 to sell their own designs directly to customers. Glasses started at $95, including prescription lenses. Home Try-On let customers try five frames at home for five days. The first permanent store opened in 2013. By 2023, Warby Parker had stores across the U.S. and Canada.",
+      "In 2010, Luxottica already owned Ray-Ban, Oakley, and Persol. It also ran LensCrafters and Sunglass Hut, where it could give its frames prime display space. In 2018, Luxottica combined with lens maker Essilor.",
+      "Warby Parker named EssilorLuxottica and vision benefits provider VSP as direct competitors in its 2023 annual report (Form 10-K), filed with the SEC on February 29, 2024. Eligible VSP members could use their vision benefits to buy glasses online at Eyeconic and get a free frame adjustment from a local network doctor. Would Warby Parker’s $95 glasses cost that shopper less out of pocket?"
     ]
   },
   {
@@ -26,7 +28,7 @@ export const caseSections = [
   {
     "title": "The case for being nearby",
     "paragraphs": [
-      "By year end, 194 stores offered in-person eye exams. Management described stores as a means of building awareness and acquiring customers. A location could introduce the brand to someone who had never visited its website, offer help choosing frames, and provide a reason to return. For the store proposal, the opportunity was to make that service available in additional markets.",
+      "At an independent practice, a patient could finish an eye exam and order glasses before leaving the office. Independent retailers accounted for about half of U.S. prescription optical sales in 2023, according to Warby Parker’s Form 10-K. By year end, 194 Warby Parker stores offered in-person eye exams. Management saw stores as a way to build awareness and attract customers.",
       "The commitment would extend beyond opening the doors. A location needed premises, people, and reliable service. A strong result in an established market would not guarantee a similar result elsewhere. Some visitors might otherwise have bought online; others might become customers only because a store was nearby. A new location would have to win customers from established optical providers, not simply move existing online purchases into a store. Its added sales would need to cover those costs."
     ]
   },
