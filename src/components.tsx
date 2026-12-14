@@ -14,6 +14,7 @@ export function ReferenceLink({target}:{target:ReferenceTarget}){
  return <button type="button" className="exhibit-link" onClick={()=>open(target)} aria-haspopup="dialog">{referenceLabel(target)}</button>;
 }
 const casePhotos={
+ competitor:{file:'essilorluxottica-display.png',width:1080,height:1920,alt:'Illuminated EssilorLuxottica sign above Ray-Ban Meta and Nuance Audio eyewear displays.',caption:'EssilorLuxottica display. Photo undated.'},
  founders:{file:'warby-founders.png',width:636,height:481,alt:'The four Warby Parker co-founders seated together in an office.',caption:'Warby Parker’s four co-founders, all Wharton MBA classmates.'},
  storefront:{file:'warby-storefront.png',width:1200,height:600,alt:'A Warby Parker store entrance with a blue frame and eyewear displays inside.',caption:'A Warby Parker storefront.'},
  interior:{file:'warby-store-interior.png',width:1680,height:1120,alt:'A Warby Parker store interior with eyewear displays, fitting tables, and a blue ceiling.',caption:'Inside a Warby Parker store: frames, fitting tables, and service space.'},

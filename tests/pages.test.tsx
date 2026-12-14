@@ -73,12 +73,12 @@ describe('teach before asking for analysis',()=>{
  });
  it('keeps each illustration and exhibit link with its own section after the page split',()=>{
   const read=pages(1);
-  const photos=['storefront','founders',null,null,'store-interior','online-shopping',null,null];
+  const photos=['warby-storefront','warby-founders','essilorluxottica-display',null,'warby-store-interior','warby-online-shopping',null,null];
   expect(caseSections).toHaveLength(photos.length);
   photos.forEach((file,i)=>{
    const markup=renderToStaticMarkup(<>{read[i].body}</>);
    expect(markup).toContain('Case date · March 1, 2024');
-   if(file)expect(markup).toContain(`warby-${file}.png`);
+   if(file)expect(markup).toContain(`${file}.png`);
    else expect(markup).not.toContain('<img');
    expect(markup.includes('class="exhibit-footnote"')).toBe(read[i].title==='The financial position');
    if(i===3||i===7)expect(markup).toContain(`aria-haspopup="dialog">Exhibit ${i===3?1:3}</button>`);

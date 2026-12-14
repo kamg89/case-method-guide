@@ -6,7 +6,7 @@ export const industryTitle = 'Industry and competitors';
 
 type CaseSection = {
   title: string;
-  photo?: 'storefront' | 'founders' | 'interior' | 'digital';
+  photo?: 'storefront' | 'founders' | 'competitor' | 'interior' | 'digital';
   paragraphs: string[];
 };
 
@@ -31,6 +31,7 @@ export const caseSections: CaseSection[] = [
   },
   {
     title: industryTitle,
+    photo: "competitor",
     paragraphs: [
       "In 2010, a shopper could walk into LensCrafters and ask for Ray-Ban frames. Luxottica owned both the chain and the brand. Its other brands included Oakley and Persol. It also ran Sunglass Hut. Luxottica could give its brands prominent displays in its own stores. Warby Parker had to persuade shoppers to try an unfamiliar name. In 2018, Luxottica joined lens maker Essilor to form EssilorLuxottica.",
       "Warby Parker's 2023 annual report (Form 10-K), filed with the SEC on February 29, 2024, named EssilorLuxottica and vision benefits provider VSP as direct competitors. Eligible members could use their benefits online at VSP's Eyeconic and get a free frame adjustment from a local network doctor. Would Warby Parker's $95 starting price still look attractive after insurance?",

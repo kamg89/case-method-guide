@@ -5,6 +5,7 @@ The images below were supplied by the instructor for use in this guide. They are
 | File | Use in the case |
 |---|---|
 | `warby-founders.png` | Founding history: the four co-founders. |
+| `essilorluxottica-display.png` | Industry and competitors. The undated display illustrates EssilorLuxottica. The case draws no conclusions about product availability on March 1, 2024 from this image. |
 | `warby-storefront.png` | Opening: a Warby Parker store entrance. |
 | `warby-store-interior.png` | Physical-service proposal: the store environment. |
 | `warby-online-shopping.png` | Digital proposal: an example of frame and lens selection. |
@@ -19,6 +20,7 @@ The previous OpenStax portrait and Ajay Suresh storefront assets have been repla
 
 These SHA-256 values identify the unchanged supplied files.
 
+- `essilorluxottica-display.png`: `196002cfd717a3fb24186f0e7f8e16b9b1ce9529a3b8793255d9fa09b00aee9b`
 - `warby-founders.png`: `fea6ccf1985356448b5a28a08650c2355c34834813d3658d5bca0308926047bd`
 - `warby-storefront.png`: `6ca73b301fcb73518879b07c09c2b88f2a4a5ee01409d09d0e42576948690783`
 - `warby-store-interior.png`: `e5298a3fbbec6cd179707747bd5eb8ae0475ef262b4e6c2b9c3fe089eafb69a4`
