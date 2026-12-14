@@ -7,11 +7,32 @@ import {caseSections} from '../src/case';
 import {CaseText} from '../src/components';
 import {LessonView} from '../src/Lesson';
 import {initialAttempt,required} from '../shared/lesson';
-it('offers the optional podcast only after completion',()=>{
- const lesson={
+function finalLesson(){
+ return {
   attempt:initialAttempt(),answers:{},stage:7,name:'Student',cohort:null,status:'',error:'',conflict:null,busy:false,
   update:()=>{},save:async()=>true,navigate:async()=>true,resolve:async()=>{},reload:async()=>{},event:()=>{},
  };
+}
+it('shows a single completion confirmation after all the preparation materials',()=>{
+ const lesson=finalLesson();
+ const before=renderToStaticMarkup(<LessonView l={lesson}/>);
+ expect(before).toContain('Guide progress');
+ expect(before).not.toContain('Exercise complete');
+ lesson.attempt.completed_at=new Date().toISOString();
+ lesson.status='Completion recorded';
+ const after=renderToStaticMarkup(<LessonView l={lesson}/>);
+ expect(after).not.toContain('Guide progress');
+ expect(after).not.toContain('Completion recorded');
+ expect(after.match(/Exercise complete/g)).toHaveLength(1);
+ const title=after.indexOf('<h2 id="completion-title">Exercise complete</h2>');
+ for(const item of ['Download the checklist','Download sample preparation notes','Listen to the episode','Read the debrief again','Use the sample notes as an example.']){
+  expect(after).toContain(item);
+  expect(after.indexOf(item)).toBeLessThan(title);
+ }
+ expect(after.indexOf('Your completion has been recorded.')).toBeGreaterThan(title);
+});
+it('offers the optional podcast only after completion',()=>{
+ const lesson=finalLesson();
  const url='https://freakonomics.com/podcast/why-do-your-eyeglasses-cost-1000/';
  expect(renderToStaticMarkup(<LessonView l={lesson}/>)).not.toContain(url);
  lesson.attempt.completed_at=new Date().toISOString();

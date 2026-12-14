@@ -101,3 +101,18 @@
  .reference-tabs button{grid-column:span 2;padding-inline:4px}
  .reference-tabs button:nth-child(-n+2){grid-column:span 3}
 }
+.completion-confirmation{
+ margin-top:32px;padding:clamp(30px,5vw,48px) 18px 24px;text-align:center;
+ background:#eef3eb;border:1px solid #d2dfce;border-radius:12px;break-inside:avoid;
+}
+.completion-confirmation .completion-mark{
+ width:76px;height:76px;margin:0 auto 21px;color:white;background:var(--green);
+ box-shadow:0 0 0 7px #dfe9db;
+}
+.completion-confirmation h2{
+ font:700 clamp(2.1rem,5vw,3.1rem)/1.1 var(--serif);letter-spacing:-.04em;
+ color:#294632;margin:0 0 14px;text-wrap:balance;
+}
+.completion-confirmation p{margin:0 auto;font-size:1.125rem;line-height:1.5;text-wrap:balance}
+.completion-confirmation .hint{font-size:.9375rem;color:#4f5c50;margin-top:6px}
+.completion-confirmation a{display:inline-block;margin-top:12px;line-height:1.5;padding:10px 4px;font-weight:600}
