@@ -27,6 +27,8 @@ The author also privately reviewed *LePrix: Reinventing How Businesses Source Pr
 
 ## Strategy teaching additions
 
+The debrief illustrates the potential reach of one digital change. The 194 exam locations come from Exhibit 2. One additional order per location per week for 52 weeks is an assumption for discussion. Multiplying 194 × 1 × 52 gives 10,088 additional orders in that scenario. Warby Parker supplied no such forecast. The comparison depends on spare capacity, genuinely new orders, their contribution to profit and the costs of implementation.
+
 The short resource-based view introduction draws on Jay Barney, "Firm Resources and Sustained Competitive Advantage," *Journal of Management*, 17, 1991, pp. 99–120, [doi:10.1177/014920639101700108](https://doi.org/10.1177/014920639101700108). It introduces the distinction between a useful resource and evidence of a lasting advantage. The Warby Parker applications are instructional interpretations, not findings reported by the paper.
 
 Version 5 distinguishes resources (what a company has) from capabilities (what it can do), then asks students to choose one and compare how each investment could use or strengthen it. The resource-based view introduces value, rarity, imitation and substitution without claiming the case establishes a lasting advantage. Opportunity cost uses its standard meaning, the value of the best alternative forgone. The earlier original comparison framework is retained only in preserved lesson versions 3 and 4.

@@ -1,9 +1,47 @@
 import {describe,it,expect} from 'vitest';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {learningPages} from '../src/LearningPages';
+import {version4LearningPages} from '../src/LearningPagesV4';
+import {Debrief} from '../src/Debrief';
 import {caseSections} from '../src/case';
 import {CaseText} from '../src/components';
 import {required} from '../shared/lesson';
+describe('investment decision and debrief',()=>{
+ const props={a:{},field:(_id:string,label:string)=><label>{label}</label>,options:()=>null,set:()=>()=>{},initialLocked:false,invalid:[]};
+ const titles=['A case for selective stores','A case for digital expansion','A case for staged investment'];
+ it('keeps the choice and compromise together on the original page',()=>{
+  for(const lesson of [learningPages,version4LearningPages]){
+   const choice=lesson({...props,s:4}).find(p=>p.fields.includes('recommendation'))!;
+   expect(choice.title).toBe('Choose and name the compromise');
+   expect(choice.fields).toEqual(['recommendation','tradeoff']);
+   expect(renderToStaticMarkup(<>{choice.body}</>)).toContain('What compromise are you making?');
+  }
+ });
+ it('gives three equally prominent arguments and distinguishes hypothetical orders from evidence',()=>{
+  for(const lesson of [learningPages,version4LearningPages]){
+   const page=lesson({...props,s:7})[0];
+   expect(page.title).toBe('Different conclusions, disciplined reasoning');
+   expect(page.fields).toEqual([]);
+   const body=renderToStaticMarkup(<>{page.body}</>);
+   expect([...body.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map(m=>m[1])).toEqual(titles);
+   expect(body).toContain((194*52).toLocaleString('en-US'));
+   expect(body).toContain('extra order is an assumption');
+  }
+ });
+ it('retains the reasoning for all three positions when the debrief is reopened',()=>{
+  const full=renderToStaticMarkup(<Debrief/>);
+  for(const title of titles)expect(full).toContain('<h3>'+title+'</h3>');
+  for(const term of ['Evidence','Assumption','Compromise','What could change the choice']){
+   expect(full.split('<dt>'+term+'</dt>')).toHaveLength(4);
+  }
+  expect(full).toContain('hypothetical');
+  expect(full).toContain('software and training costs');
+  for(const part of [0,1,2] as const){
+   const previous=renderToStaticMarkup(<Debrief part={part}/>);
+   expect(previous).toContain([titles[0],titles[2],titles[1]][part]);
+  }
+ });
+});
 describe('short page structure',()=>{
  it('renders every stage and retains every completion requirement',()=>{for(let s=0;s<8;s++){const pages=learningPages({s,a:{},field:(id)=><textarea id={id}/>,options:(id)=><fieldset id={id}/>,set:()=>()=>{},initialLocked:false,invalid:[]});expect(pages.length).toBeGreaterThan(0);const fields=pages.flatMap(p=>p.fields);for(const key of Object.keys(required[s]))expect(fields).toContain(key);for(const page of pages){expect(renderToStaticMarkup(<>{page.body}{page.feedback}</>)).toBeTruthy();expect(page.fields.length).toBeLessThanOrEqual(3);}}});
 });
