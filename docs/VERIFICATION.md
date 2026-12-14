@@ -1,6 +1,6 @@
 # Verification and timing
 
-Verification history through December 3, 2026. The latest release checks are recorded in the final section. Automated and live API tests use disposable synthetic learners; the production roster and student work remain private.
+Verification history through December 14, 2026. The latest release checks are recorded in the final section. Automated and live API tests use disposable synthetic learners; the production roster and student work remain private.
 
 ## Checks
 
@@ -174,3 +174,11 @@ Teaching content, images, handouts, and lesson requirements are unchanged. A bro
 All 50 automated tests and the production build pass. A complete student-view walkthrough covered all 30 screens, required-answer gates, numerical mistakes and retries, inline exhibits and Escape focus return, authored feedback, revised recommendations, personal notes download, the conditional AI disclosure, and completion without submitted answers or scores. The walkthrough used temporary instructor-preview answers, not a real learner's account. Desktop, 768 px tablet, and 390 px phone layouts were reviewed; the phone and tablet pages checked had no horizontal overflow.
 
 The live API suite passed against the dedicated project: roster email login and terms, authorization, separate student records, checkpoint enforcement, revision conflicts, event and timing deduplication, completion redaction, instructor review/export, reopening, and revoked sessions. The disposable cohort was deleted. A read-only check confirmed that the real roster and its existing attempt remained intact. The project was active and healthy, with no warning-level security, performance, or health issues reported. No backend deployment or database migration was needed. The 20–25-minute duration remains an authoring estimate until a learner pilot.
+
+## December 14, 2026. Business model and competition
+
+The 1,078-word case has eight sections and three exhibits. The guide now has 31 screens including feedback. The additional reading page separates the company story from industry and competitors. The eight stages, required responses, and 20 to 25 minute target are unchanged. Actual student timing still needs a pilot.
+
+All 60 automated tests and the production build passed. An isolated browser walkthrough used temporary answers in student view and a simulated access check. Each run covered all 31 screens. The walkthrough tested digital investment at 1280 px, stores at 390 px, and a staged test at 768 px. It covered the three objections, a changed recommendation, both AI disclosure paths, and the debrief after submission. The competitor and exhibit links opened from the relevant prompts. Closing the dialog returned keyboard focus to the link. No production student accounts or API calls were used in this walkthrough.
+
+The sample notes match the app's text and fit on one page. The source notes distinguish reported figures from examples about customer choices and competitive responses.

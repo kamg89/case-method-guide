@@ -5,7 +5,9 @@ export function prepNoteSections(a:Answers):[string,string][]{return [
  ['Constraint and uncertainty',a.constraint||''],
  ['Evidence and calculations',`${a.revenueGrowth?`Revenue growth: ${a.revenueGrowth}%. `:''}${a.marginChange?`Gross margin change: ${a.marginChange} percentage points.`:a.storeGrowth?`Store-count growth: ${a.storeGrowth}%.`:''}\n${a.limits||''}${a.evidenceRef?`\nReference: ${a.evidenceRef}`:''}`.trim()],
  ['Compare the options',a.comparison||[a.criteria,a.storesCase,a.digitalCase,a.stagedCase].filter(Boolean).join('\n')],
- ['Recommendation and trade-off',[choiceLabel(a.finalChoice||a.recommendation||''),a.tradeoff].filter(Boolean).join('\n')],
+ ['Recommendation and trade-off',a.finalChoice&&a.recommendation&&a.finalChoice!==a.recommendation
+  ? [`Before the challenge: ${choiceLabel(a.recommendation)}`,a.tradeoff,`Revised choice: ${choiceLabel(a.finalChoice)}`].filter(Boolean).join('\n')
+  : [choiceLabel(a.finalChoice||a.recommendation||''),a.tradeoff].filter(Boolean).join('\n')],
  ['Objection and what could change my view',a.objection||''],
  ['What I would say in class',a.opening||''],
  ['Question for discussion',a.discussionReply||''],

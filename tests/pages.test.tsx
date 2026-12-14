@@ -47,22 +47,62 @@ describe('short page structure',()=>{
 });
 
 describe('teach before asking for analysis',()=>{
- const pages=(s:number)=>learningPages({s,a:{},field:(id)=><textarea id={id}/>,options:(id)=><fieldset id={id}/>,set:()=>()=>{},initialLocked:false,invalid:[]});
- it('shows the same dated competition evidence in the reading and the case reference',()=>{
-  const history=pages(1).find(p=>p.title==='Warby Parker and its rivals')!;
-  const reading=renderToStaticMarkup(<>{history.body}</>);
+ const pages=(s:number,a:Record<string,string>={})=>learningPages({s,a,field:(id)=><textarea id={id}/>,options:(id)=><fieldset id={id}/>,set:()=>()=>{},initialLocked:false,invalid:[]});
+ it('introduces the business model before an independent industry page in the reading and reference',()=>{
+  const read=pages(1);
+  const background=read.findIndex(p=>p.title==='How Warby Parker began');
+  expect(background).toBe(1);
+  expect(read[background+1].title).toBe('Industry and competitors');
+  expect(read[background+2].title).toBe('The financial position');
+  const history=renderToStaticMarkup(<>{read[background].body}</>);
+  const industry=renderToStaticMarkup(<>{read[background+1].body}</>);
   const reference=renderToStaticMarkup(<CaseText exhibits={false}/>);
-  expect(reading).toContain('<h2 class="case-subheading">How competitors reached customers</h2>');
-  expect(reference).toContain('<h4 class="case-subheading">How competitors reached customers</h4>');
-  for(const text of ['Ray-Ban','Oakley','Persol','LensCrafters','Sunglass Hut','EssilorLuxottica','VSP','Eyeconic','Form 10-K','February 29, 2024']){
-   expect(reading).toContain(text);
+  expect(reference.indexOf(read[background].title)).toBeLessThan(reference.indexOf('Industry and competitors'));
+  for(const text of ['$700','Wharton','Andrew Hunt','Jeffrey Raider','markup','February 2010','$95','Home Try-On','Philadelphia','2013']){
+   expect(history).toContain(text);
    expect(reference).toContain(text);
   }
+  expect(industry).not.toContain('Home Try-On');
+  expect(history).toContain('dining table');
+  expect(renderToStaticMarkup(<>{pages(3)[0].feedback}</>)).toContain('dining table');
+  for(const text of ['Ray-Ban','Oakley','Persol','LensCrafters','Sunglass Hut','EssilorLuxottica','VSP','Eyeconic','Form 10-K','February 29, 2024','Vision Council']){
+   expect(industry).toContain(text);
+   expect(reference).toContain(text);
+  }
+  expect(history).not.toContain('LensCrafters');
+ });
+ it('keeps each illustration and exhibit link with its own section after the page split',()=>{
+  const read=pages(1);
+  const photos=['storefront','founders',null,null,'store-interior','online-shopping',null,null];
+  expect(caseSections).toHaveLength(photos.length);
+  photos.forEach((file,i)=>{
+   const markup=renderToStaticMarkup(<>{read[i].body}</>);
+   expect(markup).toContain('Case date · March 1, 2024');
+   if(file)expect(markup).toContain(`warby-${file}.png`);
+   else expect(markup).not.toContain('<img');
+   expect(markup.includes('class="exhibit-footnote"')).toBe(read[i].title==='The financial position');
+   if(i===3||i===7)expect(markup).toContain(`aria-haspopup="dialog">Exhibit ${i===3?1:3}</button>`);
+  });
+ });
+ it('connects each recommendation to a specific competitive challenge and a possible response',()=>{
+  for(const [recommendation,threat,test] of [['stores','local practice','profit'],['digital','Eyeconic','orders'],['staged','LensCrafters','site']]){
+   const page=pages(5,{recommendation})[0];
+   expect(renderToStaticMarkup(<>{page.body}</>)).toContain(threat);
+   expect(renderToStaticMarkup(<>{page.feedback}</>)).toContain(test);
+  }
+  const debate=renderToStaticMarkup(<>{pages(6)[0].body}</>);
+  const evidence=renderToStaticMarkup(<>{pages(1)[caseSections.length+1].body}</>);
+  for(const part of [evidence,debate])expect(part).toContain('prescriptions from other doctors');
+  expect(debate).toContain('aria-haspopup="dialog">Exhibit 2</button>');
+  for(const phrase of ['Morgan','appointment','Riley','Eyeconic'])expect(debate).toContain(phrase);
+  const debrief=renderToStaticMarkup(<>{pages(7)[0].body}</>);
+  for(const phrase of ['local practices','Eyeconic','rival'])expect(debrief).toContain(phrase);
  });
  it('uses competitor evidence in the existing comparison and self-review',()=>{
   const [comparison]=learningPages({s:4,a:{},field:(_id,label,hint)=><>{label} {hint}</>,options:()=>null,set:()=>()=>{},initialLocked:false,invalid:[]});
   expect(comparison.fields).toEqual(['comparison']);
   const prompt=renderToStaticMarkup(<>{comparison.body}</>);
+  expect(prompt).toContain('aria-haspopup="dialog">Industry and competitors</button>');
   expect(prompt).toContain('name a competitor');
   expect(prompt).toContain('switch to Warby Parker');
   const example=renderToStaticMarkup(<>{comparison.feedback}</>);

@@ -11,20 +11,20 @@ export const stages = [
   ['Take stock','Review your notes and prepare to bring them',3],
 ] as const;
 export const choices = [
-  ['stores','Prioritize selective store expansion','Build access to fitting and eye exams in carefully chosen markets.'],
-  ['digital','Prioritize the digital experience','Improve acquisition, conversion, and repeat purchases through digital channels.'],
-  ['staged','Stage the investment','Run bounded tests before committing to a broader expansion.'],
+  ['stores','Prioritize selective store expansion','Bring fittings and eye exams closer to customers in selected markets.'],
+  ['digital','Prioritize the digital experience','Make it easier to upload a prescription, book an exam, and order or reorder glasses.'],
+  ['staged','Stage the investment','Test both options in a few markets before deciding where to invest more.'],
 ] as const;
 export type Answers = Record<string,string>;
 export type Attempt = {id:string; lesson_version:string; revision:number; responses:Answers; checkpoints:number[]; started_at:string; updated_at:string; completed_at:string|null; stage:number};
 export const initialAttempt = ():Attempt => ({id:crypto.randomUUID(),lesson_version:LESSON_VERSION,revision:0,responses:{},checkpoints:[],started_at:new Date().toISOString(),updated_at:new Date().toISOString(),completed_at:null,stage:0});
 const allEvidence = [
  {id:'e1',text:'The reported net loss was $47.2 million smaller in 2023 than in 2022.',answer:'fact',why:'Subtracting the reported $63.2 million loss from the previous $110.4 million loss gives $47.2 million. A calculation can be a fact when its inputs and method are explicit. The change does not establish which activity caused the improvement.'},
- {id:'e2',text:'Stores appear to generate value beyond the purchases completed inside them.',answer:'interpretation',why:'Mixed customer journeys and eye exams support this reading of the business. The conclusion still goes beyond the reported facts: the case does not measure that additional value.'},
+ {id:'e2',text:'Stores appear to generate value beyond the purchases completed inside them.',answer:'interpretation',why:'The first showroom illustrates the idea. Customers tried on frames at Blumenthal’s dining table, then ordered online. The visit may have helped make the sale. We do not know whether those customers would have bought the glasses anyway.'},
  {id:'e3',text:'Locations considered for expansion will attract customers with needs similar to those served by existing stores.',answer:'assumption',why:'This premise extends observations about existing locations to markets not yet observed. It could be reasonable, but the supplied evidence has not established it.'},
  {id:'e4',text:'Management describes stores as a way to build awareness and acquire customers.',answer:'fact',why:'The fact is that management makes this claim, as reported in Exhibit 2. Repeating the claim as a measured effect would require additional evidence. Distinguish the source of a statement from proof that it is true.'},
  {id:'e5',text:'Growth alongside a lower gross margin makes the economics of expansion a priority for further analysis.',answer:'interpretation',why:'The figures are reported facts. Choosing which issue deserves attention is an analytical judgment. This interpretation is reasonable without establishing that store expansion caused the margin decline.'},
- {id:'e6',text:'Results from a small pilot will be useful for deciding which markets to enter next.',answer:'assumption',why:'A staged recommendation relies on results being informative beyond the pilot. Differences in markets, execution and timing could weaken that premise.'},
+ {id:'e6',text:'Results from a small pilot will be useful for deciding which markets to enter next.',answer:'assumption',why:'A staged recommendation relies on results being informative beyond the pilot. A test in a town with few opticians may tell you little about a town with an established practice on every block.'},
 ] as const;
 export const evidence = allEvidence.filter(e => ['e1','e2','e6'].includes(e.id));
 export const checks = {

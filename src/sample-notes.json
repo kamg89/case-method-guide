@@ -6,7 +6,7 @@
     {
       "title": "1  Main question",
       "notes": [
-        "Where should Dave Gilboa put the next investment to grow profitably: selected stores, digital improvements, or a staged test?",
+        "Should Dave Gilboa prioritize new stores, digital improvements, or a staged test to grow profitably?",
         "The proposals compete for capital and management attention."
       ]
     },
@@ -14,37 +14,37 @@
       "title": "2  Evidence I would mark",
       "notes": [
         "Revenue grew (669.8 - 598.1) / 598.1 x 100 = 12.0%. Gross margin changed 54.5 - 57.0 = -2.5 percentage points. Exhibit 1.",
-        "Each $100 of sales produced $2.50 less gross profit, although total gross profit rose. Check the costs and product mix; these figures do not show the next project's return.",
-        "194 stores offered exams. Exhibit 2. This shows service capacity, not unmet demand in a new market."
+        "Each $100 of sales produced $2.50 less gross profit, although total gross profit rose. How much of the extra cost would recur at a new store?",
+        "Exhibit 2. Of 237 stores, 194 offered exams. Most customers had historically obtained prescriptions elsewhere. Would other patients switch doctors?"
       ]
     },
     {
-      "title": "3  Compare using fitting expertise",
+      "title": "3  Compare how the company connects exams and fittings",
       "notes": [
-        "Stores: bring fitting help to more people, but add premises and staffing costs.",
-        "Digital: help customers find and use existing fitting services, but cannot put a store closer to them.",
-        "Staged: test which access problem matters before investing more. Customers or good locations may go to rivals while we wait."
+        "A new store could win patients from a local practice if it offered a faster appointment and a fitting in the same visit.",
+        "Online booking could let patients reserve frames to try at the exam. I think some Eyeconic buyers would switch for help choosing frames, even if they can get a free adjustment after purchase.",
+        "A test could show which fitting option wins more orders. A rival might lease the next site first."
       ]
     },
     {
       "title": "4  My position, course idea, and trade-off",
       "notes": [
-        "I favor selective stores if new customers need local fitting and exams, and added demand covers full costs.",
-        "Resource-based view: fitting expertise can help customers, but rivals offer it too. The case does not establish a lasting advantage.",
+        "I favor new stores where appointment waits are long and new orders can cover the costs.",
+        "The resource-based view makes me ask how long an advantage would last. Could local practices extend their hours and offer equally fast fittings?",
         "I would delay broader digital improvements. This compromise makes sense only if local access is the more important obstacle."
       ]
     },
     {
       "title": "5  Strongest objection and what would change my view",
       "notes": [
-        "New stores may move existing online sales rather than add demand. I would favor digital instead if it could meet the same customer need at lower cost."
+        "New stores may draw buyers away from our website. I would favor digital if easier booking could attract as many new buyers at lower cost."
       ]
     },
     {
       "title": "6  What I would say and ask",
       "notes": [
-        "I would say: selective stores could extend the exam capacity shown in Exhibit 2, but I need evidence of new demand before committing.",
-        "I would ask: are customers missing a nearby service, or struggling to find and use the services already available?"
+        "We already offer exams in 194 stores (Exhibit 2). I would open more where patients face long waits. First, I would check how many would leave their current provider for a faster appointment.",
+        "Would patients leave a trusted doctor for an earlier exam, or just buy frames from us afterward?"
       ]
     }
   ],
